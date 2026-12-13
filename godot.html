@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172554">
+<meta name="description" content="Aprende GDScript y lógica para crear juegos con Godot, paso a paso.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>Taller Godot y GDScript</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#5e687b;--line:#dce3ef;--brand:#315ee8;--good:#16834a;--bad:#b54735}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#172554;color:#fff;padding:22px 18px 26px}header a{color:#dbeafe}header h1{font-size:clamp(26px,6vw,38px);margin:10px 0 4px}header p{margin:0;color:#dbeafe;max-width:720px}
+main{max-width:920px;margin:auto;padding:18px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px}
+.pill{border:1px solid var(--line);border-radius:99px;background:#fff;padding:7px 12px;font-size:13px}
+.progress{height:10px;background:#e1e7f1;border-radius:99px;overflow:hidden;flex:1;min-width:120px}.progress span{display:block;height:100%;width:0;background:var(--brand)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h2{font-size:19px;margin:6px 0}.muted{color:var(--muted)}.tag{display:inline-block;border-radius:99px;padding:4px 9px;background:#eaf0ff;color:#3153ae;font-size:12px;font-weight:700}
+button{font:inherit;cursor:pointer}.primary,.secondary,.answer{border-radius:12px;padding:12px 14px;border:1px solid var(--line);background:#fff;color:var(--ink);width:100%;margin-top:9px;text-align:left}
+.primary{background:var(--brand);border-color:var(--brand);color:#fff;text-align:center;font-weight:700}.secondary{text-align:center}.answer.correct{background:#eaf8ef;border-color:var(--good)}.answer.wrong{background:#fff0ed;border-color:var(--bad)}
+.lesson{max-width:760px;margin:auto}.lesson h2{margin:10px 0}.code{white-space:pre-wrap;overflow:auto;background:#101827;color:#e6edf8;border-radius:12px;padding:14px;font:15px/1.6 ui-monospace,monospace}
+.feedback{min-height:50px;padding:12px;border-radius:10px;background:#f0f3f9;margin:12px 0}.feedback.good{background:#eaf8ef;color:#12683c}.hint{padding:12px;border-radius:10px;background:#fff7df;color:#76551b;margin-top:10px}
+.hidden{display:none}.small{font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+select{font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;width:100%;margin-top:8px}
+footer{text-align:center;color:var(--muted);padding:24px}
+</style>
+</head>
+<body>
+<header><a href="./index.html">← Inicio</a><h1>🎮 Taller Godot + GDScript</h1><p>Aprende a pensar como programador y construye, paso a paso, la lógica de un juego de plataformas. Este taller simula decisiones: no ejecuta el motor Godot dentro del navegador.</p></header>
+<main>
+<section id="home">
+ <div class="toolbar"><strong id="summary">Tu ruta de aprendizaje</strong><span class="pill" id="count">0 de 6 completadas</span></div>
+ <div class="toolbar"><div class="progress"><span id="bar"></span></div><span class="small muted">Progreso guardado en este navegador</span></div>
+ <div class="grid" id="catalog"></div>
+ <div class="panel" style="margin-top:14px"><strong>Ruta recomendada</strong><p class="muted">Primero domina variables y condiciones; después bucles, funciones y señales. En Godot, cada concepto se conecta con nodos, escenas y scripts.</p></div>
+</section>
+<section id="lesson" class="lesson hidden">
+ <button class="secondary" id="back">← Volver al recorrido</button>
+ <div class="tag" id="topic"></div><h2 id="title"></h2><p class="muted" id="intro"></p>
+ <div class="panel"><strong>Ejemplo GDScript</strong><pre class="code" id="code"></pre><p id="explain"></p></div>
+ <h3 id="question"></h3><div id="answers"></div>
+ <div class="feedback" id="feedback" aria-live="polite">Piensa la respuesta antes de elegir.</div>
+ <button class="secondary" id="hint">Ver pista</button><div class="hint hidden" id="hintbox"></div>
+ <button class="primary hidden" id="next">Continuar</button>
+</section>
+</main>
+<footer>Consejo: practica 20–30 minutos y vuelve a explicar cada concepto con tus propias palabras.</footer>
+<script>
+const units=[
+{topic:"Fundamentos",title:"Variables y tipos",intro:"Una variable guarda un dato que el juego puede consultar o cambiar.",code:'var vidas: int = 3\nvar velocidad: float = 220.0\nvar nombre: String = "Heroe"\nvar tiene_llave: bool = false',explain:"int guarda enteros; float, números decimales; String, texto; bool, verdadero o falso.",q:"¿Qué tipo corresponde a tiene_llave?",opts:["int","bool","String"],a:1,h:"Es una pregunta que solo puede responderse con verdadero o falso.",why:"Correcto: bool representa true o false."},
+{topic:"Condiciones",title:"if, elif y else",intro:"Las condiciones permiten que el personaje reaccione a lo que ocurre.",code:'if vidas > 0:\n    jugar()\nelse:\n    mostrar_game_over()',explain:"Godot ejecuta el bloque indentado de if cuando la condición es verdadera. else cubre el caso contrario.",q:"Si vidas vale 0, ¿qué función se llama?",opts:["jugar()","mostrar_game_over()","Las dos"],a:1,h:"Con cero vidas, la comparación vidas > 0 es falsa.",why:"Exacto: se ejecuta el bloque else."},
+{topic:"Operadores",title:"AND, OR y NOT",intro:"Combina reglas para decidir si el jugador puede realizar una acción.",code:'if esta_en_suelo and Input.is_action_just_pressed("saltar"):\n    velocity.y = -salto',explain:"and exige ambas condiciones; or exige al menos una; not invierte un valor booleano.",q:"Para saltar, ¿qué exige esta condición?",opts:["Estar en el suelo Y pulsar saltar","Estar en el suelo O pulsar saltar","No estar en el suelo"],a:0,h:"La palabra and se traduce como «y»: deben cumplirse las dos partes.",why:"Bien: debe estar en el suelo y pulsar la acción de salto."},
+{topic:"Bucles",title:"for y while",intro:"Los bucles repiten instrucciones. Úsalos cuando haya una tarea repetitiva.",code:'for moneda in monedas:\n    moneda.visible = true\n\nwhile energia > 0:\n    energia -= 1',explain:"for recorre elementos; while repite mientras la condición siga siendo verdadera. Evita bucles que nunca terminan.",q:"¿Qué bucle usarías para recorrer todos los enemigos de una lista?",opts:["for","while","if"],a:0,h:"Busca el que visita cada elemento de una colección.",why:"Correcto: for recorre los elementos de la lista."},
+{topic:"Funciones",title:"Crear acciones reutilizables",intro:"Una función agrupa instrucciones con un nombre. Puedes llamarla cuando la necesites.",code:'func recibir_danio(cantidad: int) -> void:\n    vidas -= cantidad\n    if vidas <= 0:\n        morir()',explain:"func declara una función. El parámetro cantidad recibe un dato y void indica que no devuelve un valor.",q:"¿Cómo se llama la función del ejemplo?",opts:["cantidad","recibir_danio","vidas"],a:1,h:"El nombre aparece justo después de la palabra func.",why:"Así es: recibir_danio es el nombre de la función."},
+{topic:"Godot",title:"Nodos, escenas y señales",intro:"Godot organiza los juegos en escenas formadas por nodos. Las señales comunican eventos.",code:'extends Area2D\n\nfunc _on_body_entered(body):\n    if body.is_in_group("jugador"):\n        recoger_moneda()',explain:"Area2D detecta cuerpos que entran en su área. La señal body_entered puede conectar ese evento con una función.",q:"¿Qué representa body_entered?",opts:["Una señal cuando un cuerpo entra en el área","Una variable de velocidad","Un tipo de bucle"],a:0,h:"Piensa en un evento que ocurre cuando algo entra en la zona.",why:"Correcto: es una señal que notifica la entrada de un cuerpo."}
+];
+const KEY="programar_godot_v1";
+let progress=[];try{progress=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){progress=[]}
+const $=id=>document.getElementById(id);let current=0,answered=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(progress))}catch(e){}}
+function home(){ $("home").classList.remove("hidden");$("lesson").classList.add("hidden");let n=units.filter((_,i)=>progress.includes(i)).length;$("summary").textContent="Tu ruta · "+n+" conceptos dominados";$("count").textContent=n+" de "+units.length+" completados";$("bar").style.width=(n/units.length*100)+"%";$("catalog").innerHTML=units.map((u,i)=>'<article class="card"><span class="tag">'+u.topic+'</span><h2>'+(progress.includes(i)?"⭐ ":"")+u.title+'</h2><p class="muted small">'+u.intro+'</p><button class="primary" data-unit="'+i+'">'+(progress.includes(i)?"Repasar":"Estudiar")+'</button></article>').join("");document.querySelectorAll("[data-unit]").forEach(b=>b.onclick=()=>open(+b.dataset.unit))}
+function open(i){current=i;answered=false;let u=units[i];$("home").classList.add("hidden");$("lesson").classList.remove("hidden");$("topic").textContent=u.topic;$("title").textContent=u.title;$("intro").textContent=u.intro;$("code").textContent=u.code;$("explain").textContent=u.explain;$("question").textContent=u.q;$("answers").innerHTML=u.opts.map((o,j)=>'<button class="answer" data-answer="'+j+'">'+o+'</button>').join("");$("feedback").textContent="Elige una respuesta. Puedes pedir una pista.";$("feedback").className="feedback";$("hintbox").textContent=u.h;$("hintbox").classList.add("hidden");$("next").classList.add("hidden");document.querySelectorAll("[data-answer]").forEach(b=>b.onclick=()=>answer(+b.dataset.answer))}
+function answer(n){if(answered)return;answered=true;let u=units[current],ok=n===u.a;document.querySelectorAll("[data-answer]").forEach((b,j)=>{if(j===u.a)b.classList.add("correct");else if(j===n)b.classList.add("wrong");b.disabled=true});$("feedback").textContent=(ok?"¡Muy bien! ":"Vamos a revisar. ")+u.why;$("feedback").className="feedback "+(ok?"good":"");if(ok&&!progress.includes(current)){progress.push(current);save()}$("next").textContent=current===units.length-1?"Volver al recorrido":"Siguiente concepto";$("next").classList.remove("hidden")}
+$("back").onclick=home;$("hint").onclick=()=>$("hintbox").classList.toggle("hidden");$("next").onclick=()=>current<units.length-1?open(current+1):home();home();
+</script>
+<script>if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
+</body></html>
