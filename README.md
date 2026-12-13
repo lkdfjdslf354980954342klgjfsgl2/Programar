@@ -58,3 +58,12 @@ Hecho con método de aprendizaje sin errores, repasos espaciados y pistas que de
 Laboratorio avanzado
 
 La aplicación incluye `laboratorio.html`, un recorrido interactivo adicional con ejercicios de lógica (AND/OR/NOT y condiciones anidadas), bucles, listas, algoritmos, SQL y redes. Se accede desde el botón “Abrir laboratorio avanzado” de la pantalla principal. Los resultados y repasos se guardan localmente en el navegador; el calendario propone repasos a 1, 3 y 7 días.
+
+
+Taller Godot y GDScript
+
+- Abre `godot.html` para practicar variables, condiciones, operadores lógicos, bucles, funciones, nodos y señales.
+- El taller incluye seis unidades interactivas con pistas y seguimiento local.
+- Se añadió un manifiesto PWA y un service worker para permitir instalación como acceso directo y ofrecer caché para uso sin conexión después de la primera visita.
+- Los datos de progreso se guardan en el almacenamiento local de cada navegador/dispositivo; no se sincronizan automáticamente entre dispositivos.
+- GitHub Pages publica los archivos estáticos. El simulador didáctico no sustituye al motor Godot ni ejecuta proyectos .godot.
