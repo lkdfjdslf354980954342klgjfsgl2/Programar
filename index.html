@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>programar — lógica y memoria</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f4f6f9;--surface:#ffffff;--ink:#181c22;--muted:#5b6470;--line:#e2e7ee;--brand:#2f6fed;--good:#1f9d57;--warn:#d97706;--r:14px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:640px;margin:0 auto;padding:16px}
+header.app{padding:24px 16px 4px;text-align:center}
+header.app h1{margin:0;font-size:30px;letter-spacing:.5px}
+header.app p{margin:4px 0 0;color:var(--muted);font-size:15px}
+.tabs{display:flex;gap:8px;margin:14px 0}
+.tab{flex:1;padding:14px;font-size:17px;font-weight:600;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.center{text-align:center}
+.h1{font-size:26px;font-weight:700;margin:6px 0}
+.sub{color:var(--muted);font-size:16px;line-height:1.45;margin:4px 0 14px}
+.step-text{font-size:22px;font-weight:600;line-height:1.3;margin:14px 0;text-align:center}
+.btn{display:block;width:100%;background:var(--ink);color:#fff;border:none;border-radius:var(--r);padding:18px;font-size:20px;font-weight:600;margin:12px 0 4px;cursor:pointer}
+.btn:active{transform:scale(.98)}
+.btn-ghost{display:block;width:100%;border:1px solid var(--line);border-radius:var(--r);padding:14px;font-size:17px;margin:8px 0;background:var(--surface);color:var(--ink);cursor:pointer}
+.row{display:flex;gap:12px;justify-content:center;margin:16px 0;flex-wrap:wrap}
+.opt{flex:1;min-width:120px;max-width:200px;border:2px solid var(--line);border-radius:var(--r);padding:18px 10px;text-align:center;background:var(--surface);cursor:pointer;transition:transform .12s,opacity .12s}
+.opt:active{transform:scale(.95)}
+.opt.lit{border-color:var(--ink);background:#eef1f6}
+.opt.ok{border-color:var(--good)}
+.opt.ok .lb::after{content:' ✓';color:var(--good)}
+.em{font-size:52px;line-height:1.2}
+.lb{font-size:18px;font-weight:600;margin-top:6px}
+.off{opacity:.3;pointer-events:none}
+.cue{border-color:var(--brand);box-shadow:0 0 0 4px rgba(47,111,237,.18);animation:pulse 1.1s infinite}
+.weird{border-color:var(--warn);background:#fdf3e3}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes shake{0%,100%{transform:translateX(0)}30%{transform:translateX(-7px)}70%{transform:translateX(7px)}}
+.shake{animation:shake .3s}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .3s ease-out}
+.seq-card{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:8px 0;background:var(--surface);font-size:19px;font-weight:600}
+.seq-card .em{font-size:40px}
+.seq-card.lit{border-color:var(--brand);background:#eaf1fe}
+.path{display:flex;gap:10px;justify-content:center;margin:16px 0;flex-wrap:wrap}
+.node{width:86px;height:86px;border-radius:50%;border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--surface);cursor:pointer;font-family:inherit;color:var(--ink)}
+.node .cap{font-size:11px;color:var(--muted);margin-top:3px}
+.node.done{border-color:var(--good)}
+.node.next{border-color:var(--brand);box-shadow:0 0 0 4px rgba(47,111,237,.15)}
+.node.lock{opacity:.4}
+.dots{display:flex;gap:12px;justify-content:center;margin:14px 0}
+.dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line)}
+.dot.on{background:var(--good);border-color:var(--good)}
+.tapbtn{width:170px;height:170px;border-radius:50%;background:var(--ink);border:none;color:#fff;font-size:64px;margin:10px auto;display:block;cursor:pointer}
+.tapbtn:active{transform:scale(.93)}
+.acts{display:flex;gap:18px;justify-content:center;margin:18px 0;min-height:80px;align-items:center}
+.act{font-size:52px;opacity:.12;transition:opacity .25s}
+.act.show{opacity:1}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:18px;line-height:1.5;text-align:left;background:#10131a;color:#e8edf5;border-radius:12px;padding:14px 18px;margin:12px auto;max-width:340px}
+.kw{color:#ff7a93}.num{color:#6cb6ff}
+.banner{font-size:28px;font-weight:700;text-align:center;color:var(--good);margin:10px 0;min-height:40px}
+.rule{display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px;font-weight:600;margin:10px 0;flex-wrap:wrap}
+.chip{border:1px solid var(--line);border-radius:10px;padding:8px 14px;background:var(--surface)}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.home-link{font-size:14px;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:8px 14px;background:var(--surface);cursor:pointer}
+.mini{font-size:14px;color:var(--muted);text-align:center;margin:6px 0}
+.note{color:var(--muted);font-size:13px;line-height:1.5;margin-top:16px;text-align:center}
+.mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px auto;max-width:560px}
+.mc{perspective:700px;aspect-ratio:3/4;cursor:pointer}
+.mi{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .45s}
+.mc.open .mi,.mc.done .mi{transform:rotateY(180deg)}
+.mf,.mb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;font-weight:600}
+.mf{background:var(--ink);color:#fff;font-size:26px}
+.mb{background:var(--surface);border:2px solid var(--line);font-size:14px;line-height:1.25;transform:rotateY(180deg);overflow:hidden}
+.mc.done .mb{border-color:var(--good);background:#eafaf1}
+.mc.long .mb{font-size:11px}
+.mem-top{display:flex;justify-content:space-between;align-items:center;margin:6px 0 2px;gap:8px}
+.mem-stats{display:flex;gap:12px;font-size:14px;color:var(--muted);font-weight:600;flex-wrap:wrap}
+.topic-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.topic{border:1px solid var(--line);border-radius:var(--r);padding:18px 12px;background:var(--surface);text-align:center;cursor:pointer;font-family:inherit;color:var(--ink)}
+.topic .em{font-size:40px}
+.topic .nm{font-size:17px;font-weight:700;margin-top:6px}
+.topic .bs{font-size:12px;color:var(--muted);margin-top:4px}
+.win-panel{text-align:center;padding:24px 12px}
+.win-panel .big{font-size:64px}
+@media (max-width:420px){.mem-grid{gap:8px}.mb{font-size:12px}}
+</style>
+</head>
+<body>
+<header class="app"><h1>programar</h1><p>aprende lógica · memoriza sintaxis con juegos</p></header>
+<main class="wrap" id="app" aria-live="polite"></main>
+<script>
+// =================== utilidades ===================
+const app=document.getElementById('app');
+let AC=null;
+function chime(f,d){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.08,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.3));o.start();o.stop(AC.currentTime+(d||.3));}catch(e){}}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function load(k,fb){try{const v=JSON.parse(localStorage.getItem(k));return v||fb;}catch(e){return fb;}}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function banner(txt){const b=document.getElementById('banner');if(b){b.textContent=txt;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');}}
+function dots(n,on,p){let h='';for(let i=0;i<n;i++)h+='<div class="dot'+(i<on?' on':'')+'" id="d'+p+i+'"></div>';return '<div class="dots">'+h+'</div>';}
+// =================== LÓGICA: datos ===================
+const LESSONS=[
+{emoji:'🥪',name:'Pasos',concept:'SECUENCIA',title:'Un paso tras otro',
+ intro:'Vamos a hacer un sándwich. Mira el orden con calma:',
+ model:[{e:'🍞',t:'Primero: el pan'},{e:'🧀',t:'Luego: el queso'},{e:'😋',t:'Al final: a comer'}],
+ tasks:[
+  {type:'order',cue:1,pool:[{e:'🧀',t:'Queso',k:1},{e:'🍞',t:'Pan',k:0},{e:'😋',t:'Comer',k:2}]},
+  {type:'order',cue:0,pool:[{e:'😋',t:'Comer',k:2},{e:'🍞',t:'Pan',k:0},{e:'🧀',t:'Queso',k:1}]}
+ ],
+ review:null,
+ win:'¡Hiciste una SECUENCIA! Un paso tras otro, en orden.'},
+{emoji:'🔁',name:'Repetir',concept:'BUCLE',title:'Repetir muchas veces',
+ intro:'Mira: toco la campana y cuento las veces.',
+ demo:{e:'🔔',n:3,block:'🔁 3'},
+ tasks:[
+  {type:'tapn',e:'🔔',n:3,q:'Toca la campana 3 veces'},
+  {type:'choice',block:'🔁 2',q:'¿Cuántas veces aplaude?',opts:[{e:'👏👏',t:'2 veces',ok:1},{e:'👏👏👏👏',t:'4 veces',ok:0}]}
+ ],
+ review:{type:'choice',q:'Repasito del sándwich: ¿qué va primero?',opts:[{e:'🍞',t:'Pan',ok:1},{e:'🍕',t:'Pizza',ok:0}]},
+ win:'¡Eso es REPETIR (un bucle)! Una orden que se hace varias veces.'},
+{emoji:'☔',name:'Si pasa',concept:'CONDICIÓN',title:'Si pasa esto, haz esto',
+ intro:'Mira la regla dos veces. Después la usarás tú:',
+ rule:'SI llueve ☔ → lleva paraguas 🌂',
+ tasks:[
+  {type:'choice',q:'Está lloviendo ☔ ¿Qué llevas?',opts:[{e:'🌂',t:'Paraguas',ok:1},{e:'🕶️',t:'Gafas',ok:0}]},
+  {type:'choice',q:'Hace mucho sol ☀️ ¿Qué llevas?',opts:[{e:'🕶️',t:'Gafas',ok:1},{e:'🧣',t:'Bufanda',ok:0}]}
+ ],
+ review:{type:'choice',q:'Repasito de la campana: el bloque dice 🔁 3. ¿Cuántas veces toca?',opts:[{e:'🔔🔔🔔',t:'3',ok:1},{e:'🔔🔔🔔🔔🔔',t:'5',ok:0}]},
+ win:'¡Usaste SI... ENTONCES! Eso es una CONDICIÓN.'},
+{emoji:'📦',name:'Cajas',concept:'VARIABLE',title:'La caja con nombre',
+ intro:'Mira la caja. Tiene nombre… y guarda algo:',
+ model:[{e:'📦',t:'La caja se llama: FRUTA'},{e:'🍎',t:'Guardamos una manzana dentro'},{e:'❓',t:'¿Qué hay en FRUTA? ¡La manzana!'}],
+ tasks:[
+  {type:'choice',q:'Guardamos 🥕 en la caja VEGETAL. ¿Qué hay en VEGETAL?',opts:[{e:'🥕',t:'Zanahoria',ok:1},{e:'🍎',t:'Manzana',ok:0}]},
+  {type:'choice',q:'La caja FRUTA ahora guarda 🍌 (antes era 🍎). ¿Qué hay AHORA?',opts:[{e:'🍌',t:'Plátano',ok:1},{e:'🍎',t:'Manzana',ok:0}]}
+ ],
+ review:{type:'choice',q:'Repasito: está lloviendo ☔ ¿Qué llevas?',opts:[{e:'🌂',t:'Paraguas',ok:1},{e:'🕶️',t:'Gafas',ok:0}]},
+ win:'¡Una VARIABLE es una caja con nombre que guarda cosas!'},
+{emoji:'🎉',name:'Botón',concept:'FUNCIÓN',title:'El botón mágico',
+ intro:'Este botón hace 3 cosas de un solo toque:',
+ acts:['🎈','🎵','🍰'],
+ tasks:[
+  {type:'func',e:'🎉',q:'Toca el botón FIESTA una sola vez',acts:['🎈','🎵','🍰']},
+  {type:'choice',q:'¿Qué hace el botón FIESTA?',opts:[{e:'🎈🎵🍰',t:'Todas',ok:1},{e:'🎈',t:'Solo globos',ok:0}]}
+ ],
+ review:{type:'choice',q:'Repasito de la caja: VEGETAL guarda 🥕 ¿qué hay dentro?',opts:[{e:'🥕',t:'Zanahoria',ok:1},{e:'🍌',t:'Plátano',ok:0}]},
+ win:'¡Una FUNCIÓN es un botón con nombre que hace muchas cosas!'},
+{emoji:'💻',name:'Código',concept:'CÓDIGO REAL',title:'Cómo lo ve la computadora',
+ intro:'Esto es código de verdad. Míralo con calma:',
+ code:'<span class="kw">repetir</span> <span class="num">3</span>:<br>&nbsp;&nbsp;campana 🔔',
+ codemean:'Significa: toca la campana 3 veces.',
+ tasks:[
+  {type:'choice',code:'<span class="kw">repetir</span> <span class="num">2</span>:<br>&nbsp;&nbsp;aplaude 👏',q:'¿Cuántas veces aplaude?',opts:[{e:'👏👏',t:'2',ok:1},{e:'👏👏👏👏',t:'4',ok:0}]},
+  {type:'choice',code:'<span class="kw">si</span> llueve ☔:<br>&nbsp;&nbsp;paraguas 🌂',q:'¿Qué dice el código?',opts:[{e:'🌂',t:'Paraguas',ok:1},{e:'🕶️',t:'Gafas',ok:0}]}
+ ],
+ review:{type:'choice',q:'Repasito del botón: ¿qué hace FIESTA?',opts:[{e:'🎈🎵🍰',t:'Todo',ok:1},{e:'🎈',t:'Solo globos',ok:0}]},
+ win:'¡Ya lees código de verdad! Eres programador/a 🚀'}
+];
+const LOGIC_KEY='programar_logic_v1';
+let logic=load(LOGIC_KEY,{done:LESSONS.map(()=>0)});
+logic.done=LESSONS.map((_,i)=>logic.done[i]?1:0);
+const LS={l:0,t:0,idx:0,taps:0};
+function topbar(L){return '<div class="topbar"><span class="chip" style="font-size:13px;font-weight:600">'+L.concept+'</span><button class="home-link" id="home">Inicio</button></div><div class="h1" style="font-size:24px">'+L.emoji+' '+L.title+'</div>';}
+function wireHome(){const h=document.getElementById('home');if(h)h.onclick=goHome;}
+function goHome(){chime(440,.2);view='logic';render();}
+// =================== LÓGICA: motor ===================
+function logicHome(){
+ const done=logic.done.filter(x=>x).length;
+ const nodes=LESSONS.map((l,i)=>{
+  const cls=logic.done[i]?'done':(i===done?'next':'lock');
+  const inner=logic.done[i]?'⭐':(i===done?l.emoji:'🔒');
+  return '<button class="node '+cls+'" data-go="'+i+'"><span style="font-size:30px">'+inner+'</span><span class="cap">'+l.name+'</span></button>';
+ }).join('');
+ app.innerHTML=tabBar()+
+ '<div class="center"><div style="font-size:48px">🧠</div><div class="h1">Aprende lógica</div>'+
+ '<div class="sub">Una idea a la vez. Primero te lo muestro, luego lo haces tú. Sin castigos: si dudas, aparece una pista.</div></div>'+
+ '<div class="path">'+nodes+'</div>'+
+ (done===LESSONS.length
+  ?'<button class="btn" data-go="0">Repasar desde el inicio</button><div class="center" style="font-size:36px">🎉⭐🎉</div>'
+  :'<button class="btn" data-go="'+done+'">Empezar</button>')+
+ '<div class="note">6 niveles: secuencia, bucles, condiciones, variables, funciones y código real. Tu progreso se guarda en este navegador.</div>';
+ bindTabs();
+ app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>startLesson(+b.dataset.go));
+}
+function startLesson(i){
+ const done=logic.done.filter(x=>x).length;
+ if(i>done)return;
+ chime(520,.25);
+ LS.l=i;LS.t=0;LS.idx=0;LS.taps=0;
+ renderModel();
+}
+function renderModel(){
+ const L=LESSONS[LS.l];let body='';
+ if(L.model){
+  body=L.model.map((m,j)=>'<div class="seq-card" id="mc'+j+'"><span class="em">'+m.e+'</span><span>'+m.t+'</span></div>').join('');
+ }else if(L.rule){
+  const parts=L.rule.split('→');
+  body='<div class="rule"><span class="chip">'+parts[0]+'</span><span>👉</span><span class="chip">'+parts[1]+'</span></div>';
+ }else if(L.acts){
+  body='<div class="acts">'+L.acts.map(a=>'<span class="act show">'+a+'</span>').join('')+'</div>';
+ }else if(L.code){
+  body='<div class="code">'+L.code+'</div>'+(L.codemean?'<div class="step-text" style="font-size:19px">'+L.codemean+'</div>':'');
+ }else if(L.demo){
+  body=(L.demo.block?'<div class="center" style="font-size:44px;margin-bottom:4px">'+L.demo.block+'</div>':'')+'<div class="center"><div style="font-size:84px">'+L.demo.e+'</div>'+dots(L.demo.n,0,'')+'</div>';
+ }
+ app.innerHTML=topbar(L)+'<div class="step-text">'+L.intro+'</div>'+body+
+ '<div id="banner" class="banner"></div>'+
+ '<button class="btn" id="go">Ahora te toca a ti</button>';
+ wireHome();
+ document.getElementById('go').onclick=()=>{chime(520,.2);renderTask();};
+ if(L.model){L.model.forEach((m,j)=>setTimeout(()=>{const el=document.getElementById('mc'+j);if(el){el.classList.add('lit');chime(480+j*80,.18);}},500+j*1000));}
+ if(L.demo){for(let k=0;k<L.demo.n;k++){(function(k){setTimeout(()=>{const el=document.getElementById('d'+k);if(el)el.classList.add('on');chime(500+k*60,.15);},700+k*700);})(k);}}
+}
+function buildBody(t,p){
+ if(t.type==='order'){
+  return '<div class="step-text">Tu turno. Toca en orden:</div><div class="row">'+
+   t.pool.map((o,j)=>'<button class="opt" id="o'+p+j+'"><div class="em">'+o.e+'</div><div class="lb">'+o.t+'</div></button>').join('')+'</div>';
+ }
+ if(t.type==='tapn'){
+  return '<div class="step-text">'+t.q+'</div>'+dots(t.n,0,p)+'<button class="tapbtn" id="tap'+p+'">'+t.e+'</button>';
+ }
+ if(t.type==='func'){
+  return '<div class="step-text">'+t.q+'</div><div class="acts">'+
+   t.acts.map((a,j)=>'<span class="act" id="a'+p+j+'">'+a+'</span>').join('')+'</div>'+
+   '<button class="tapbtn" id="fb'+p+'">'+t.e+'</button>';
+ }
+ return (t.code?'<div class="code">'+t.code+'</div>':'')+
+  (t.block?'<div class="center" style="font-size:44px;margin:4px 0">'+t.block+'</div>':'')+
+  '<div class="step-text">'+t.q+'</div><div class="row">'+
+  t.opts.map((o,j)=>'<button class="opt" id="c'+p+j+'"><div class="em">'+o.e+'</div>'+(o.t?'<div class="lb">'+o.t+'</div>':'')+'</button>').join('')+'</div>';
+}
+function wireTask(t,p,after){
+ const fin=after||nextTask;
+ if(t.type==='order'){
+  t.pool.forEach((o,j)=>{
+   const el=document.getElementById('o'+p+j);
+   el.onclick=()=>{
+    if(o.k===LS.idx){
+     el.classList.remove('cue');el.classList.add('lit');el.style.pointerEvents='none';
+     chime(560+LS.idx*70,.2);banner('¡Bien! 👏');LS.idx++;
+     if(LS.idx>=t.pool.length)setTimeout(fin,800);else pulseNext(t,p);
+    }else{
+     el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),350);
+     chime(300,.2);banner('Mira la pista ✨');
+     let good=null;t.pool.forEach((q,jj)=>{if(q.k===LS.idx)good=document.getElementById('o'+p+jj);});
+     if(good){good.classList.add('cue');setTimeout(()=>{good.classList.remove('cue');if(t.cue)pulseNext(t,p);},1200);}
+    }
+   };
+  });
+  if(t.cue)pulseNext(t,p);
+ }else if(t.type==='tapn'){
+  LS.taps=0;
+  const b=document.getElementById('tap'+p);
+  b.onclick=()=>{
+   LS.taps++;chime(500+LS.taps*60,.15);
+   const d=document.getElementById('d'+p+(LS.taps-1));if(d)d.classList.add('on');
+   if(LS.taps>=t.n){banner('¡Bien! 👏');b.style.pointerEvents='none';setTimeout(fin,800);}
+  };
+ }else if(t.type==='func'){
+  const b2=document.getElementById('fb'+p);
+  b2.onclick=()=>{
+   b2.style.pointerEvents='none';
+   t.acts.forEach((a,j)=>setTimeout(()=>{const el=document.getElementById('a'+p+j);if(el){el.classList.add('show');el.classList.add('pop');chime(520+j*80,.2);}},400+j*700));
+   setTimeout(()=>{banner('¡3 cosas de un solo toque! 🎉');setTimeout(fin,1000);},400+t.acts.length*700);
+  };
+ }else{
+  t.opts.forEach((o,j)=>{
+   const el=document.getElementById('c'+p+j);
+   el.onclick=()=>{
+    if(o.ok){
+     el.classList.add('lit');el.style.borderColor='var(--good)';
+     t.opts.forEach((q,jj)=>{if(jj!==j)document.getElementById('c'+p+jj).classList.add('off');});
+     el.style.pointerEvents='none';chime(660,.25);banner('¡Muy bien! 🎉');
+     setTimeout(fin,900);
+    }else{
+     el.classList.add('shake');setTimeout(()=>{el.classList.remove('shake');el.classList.add('off');},300);
+     chime(300,.2);banner('Mira la pista ✨');
+     t.opts.forEach((q,jj)=>{if(q.ok){const g=document.getElementById('c'+p+jj);g.classList.add('cue');setTimeout(()=>g.classList.remove('cue'),1400);}});
+    }
+   };
+  });
+ }
+}
+function pulseNext(t,p){t.pool.forEach((o,j)=>{const el=document.getElementById('o'+p+j);if(el)el.classList.toggle('cue',o.k===LS.idx);});}
+function renderTask(){
+ const L=LESSONS[LS.l];
+ if(LS.t>=L.tasks.length){afterTasks();return;}
+ const t=L.tasks[LS.t];
+ app.innerHTML=topbar(L)+buildBody(t,'')+'<div id="banner" class="banner"></div>'+
+ '<div class="mini">'+(LS.t+1)+' de '+L.tasks.length+'</div>';
+ wireHome();
+ LS.idx=0;
+ wireTask(t,'',null);
+}
+function nextTask(){LS.t++;LS.idx=0;renderTask();}
+function afterTasks(){const L=LESSONS[LS.l];if(L.review){renderReview();return;}winScreen();}
+function renderReview(){
+ const L=LESSONS[LS.l];const r=L.review;
+ app.innerHTML=topbar(L)+'<div class="chip" style="display:inline-block;font-size:14px;margin-bottom:4px">🕰️ Repasito de antes</div>'+buildBody(r,'r')+'<div id="banner" class="banner"></div>';
+ wireHome();
+ wireTask(r,'r',winScreen);
+}
+function winScreen(){
+ const L=LESSONS[LS.l];
+ logic.done[LS.l]=1;store(LOGIC_KEY,logic);
+ chime(660,.3);setTimeout(()=>chime(880,.4),180);
+ const stars=LESSONS.map((l,i)=>logic.done[i]?'⭐':'☆').join(' ');
+ const next=logic.done.findIndex(x=>!x);
+ app.innerHTML=topbar(L)+
+ '<div class="center pop" style="font-size:76px;margin:10px 0">⭐</div>'+
+ '<div class="banner">¡Lo lograste!</div>'+
+ '<div class="sub" style="font-size:19px;text-align:center">'+L.win+'</div>'+
+ '<div class="center" style="font-size:22px;margin:8px 0">'+stars+'</div>'+
+ (next===-1
+  ?'<button class="btn" id="next">Ver mi camino completo</button><div class="center" style="font-size:34px">🎉</div>'
+  :'<button class="btn" id="next">Siguiente nivel</button>')+
+ '<button class="btn-ghost" id="again">Repetir este nivel</button>';
+ wireHome();
+ document.getElementById('again').onclick=()=>startLesson(LS.l);
+ document.getElementById('next').onclick=()=>{if(next===-1)goHome();else startLesson(next);};
+}
+// =================== MEMORIA: datos ===================
+const MEM={
+ js:{icon:'🟨',name:'JavaScript',pairs:[
+  ['console.log()','muestra un mensaje en consola'],
+  ['let','variable que puede cambiar'],
+  ['const','constante: no cambia'],
+  ['if / else','toma decisiones'],
+  ['for','bucle con contador'],
+  ['=>','función flecha'],
+  ['===','compara igualdad estricta'],
+  ['`${}`','texto con plantilla']
+ ]},
+ python:{icon:'🐍',name:'Python',pairs:[
+  ['print()','muestra en pantalla'],
+  ['def','crea una función'],
+  ['import','trae un módulo'],
+  ['[ ]','lista ordenada'],
+  ['{ }','diccionario clave-valor'],
+  ['elif','segunda condición'],
+  ['pip','instala paquetes'],
+  ['len()','cuenta elementos']
+ ]},
+ bbdd:{icon:'🗄️',name:'Bases de datos',pairs:[
+  ['SELECT','lee datos'],
+  ['INSERT','agrega filas'],
+  ['UPDATE','modifica datos'],
+  ['DELETE','borra filas'],
+  ['PRIMARY KEY','identificador único'],
+  ['JOIN','une tablas'],
+  ['WHERE','filtra resultados'],
+  ['INDEX','acelera búsquedas']
+ ]},
+ redes:{icon:'🌐',name:'Redes',pairs:[
+  ['IP','dirección de un equipo'],
+  ['DNS','traduce nombres a direcciones IP'],
+  ['HTTP','protocolo de la web'],
+  ['Router','conecta redes entre sí'],
+  ['LAN','red local (casa/oficina)'],
+  ['MAC','identificador único de tarjeta de red'],
+  ['TCP','envío confiable de datos'],
+  ['Wi-Fi','red inalámbrica']
+ ]},
+ ia:{icon:'🤖',name:'Machine learning / IA',pairs:[
+  ['Dataset','conjunto de datos'],
+  ['Modelo','aprende patrones'],
+  ['Entrenar','ajustar con ejemplos'],
+  ['Clasificar','poner en categorías'],
+  ['Neurona','unidad que calcula'],
+  ['Overfitting','memorizar sin generalizar'],
+  ['Etiqueta','respuesta correcta esperada'],
+  ['Inferencia','usar el modelo ya entrenado']
+ ]}
+};
+const MEM_KEY='programar_mem_v1';
+let memBest=load(MEM_KEY,{});
+let MG=null;
+function memoryHome(){
+ const cards=Object.keys(MEM).map(k=>{
+  const t=MEM[k];const best=memBest[k];
+  return '<button class="topic" data-topic="'+k+'"><div class="em">'+t.icon+'</div><div class="nm">'+t.name+'</div><div class="bs">8 parejas · '+(best?('mejor: '+best+' movs'):'sin jugar aún')+'</div></button>';
+ }).join('');
+ app.innerHTML=tabBar()+
+ '<div class="center"><div style="font-size:44px">🃏</div><div class="h1">Juegos de memoria</div>'+
+ '<div class="sub">Voltea las cartas y encuentra las 8 parejas de cada tema. Memoriza el concepto con su significado.</div></div>'+
+ '<div class="topic-grid">'+cards+'</div>'+
+ '<div class="note">Menos movimientos = mejor memoria. Tu récord de cada tema se guarda en este navegador.</div>';
+ bindTabs();
+ app.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>startMem(b.dataset.topic));
+}
+function startMem(k){
+ const t=MEM[k];const deck=[];
+ t.pairs.forEach((p,i)=>{deck.push({t:p[0],m:i});deck.push({t:p[1],m:i});});
+ const cards=shuffle(deck);
+ MG={k:k,first:null,lock:false,moves:0,found:0,deck:cards};
+ app.innerHTML='<div class="mem-top"><button class="home-link" id="back">← Temas</button>'+
+ '<div class="mem-stats"><span>Movs: <b id="moves">0</b></span><span>Parejas: <b id="found">0</b>/8</span><span>Mejor: <b>'+(memBest[k]||'—')+'</b></span></div></div>'+
+ '<div class="center" style="font-size:38px">'+t.icon+'</div><div class="h1 center" style="font-size:21px">'+t.name+'</div>'+
+ '<div class="mem-grid">'+cards.map((c,i)=>'<div class="mc'+(c.t.length>16?' long':'')+'" data-i="'+i+'"><div class="mi"><div class="mf">?</div><div class="mb">'+c.t+'</div></div></div>').join('')+'</div>';
+ document.getElementById('back').onclick=()=>{view='memory';render();};
+ document.querySelectorAll('.mc').forEach(el=>el.onclick=()=>flip(+el.dataset.i));
+}
+function flip(i){
+ if(!MG||MG.lock)return;
+ const el=document.querySelector('.mc[data-i="'+i+'"]');
+ if(!el||el.classList.contains('open')||el.classList.contains('done'))return;
+ el.classList.add('open');chime(520,.12);
+ if(MG.first===null){MG.first=i;return;}
+ MG.moves++;document.getElementById('moves').textContent=MG.moves;
+ const a=MG.deck[MG.first],b=MG.deck[i];
+ const elA=document.querySelector('.mc[data-i="'+MG.first+'"]');
+ if(a.m===b.m){
+  MG.found++;document.getElementById('found').textContent=MG.found;
+  elA.classList.add('done');el.classList.add('done');
+  chime(660+MG.found*30,.25);MG.first=null;
+  if(MG.found===8)setTimeout(memWin,600);
+ }else{
+  MG.lock=true;chime(300,.2);
+  setTimeout(()=>{elA.classList.remove('open');el.classList.remove('open');MG.first=null;MG.lock=false;},750);
+ }
+}
+function memWin(){
+ const k=MG.k;
+ if(!memBest[k]||MG.moves<memBest[k]){memBest[k]=MG.moves;store(MEM_KEY,memBest);}
+ chime(660,.3);setTimeout(()=>chime(880,.4),180);
+ app.innerHTML='<div class="win-panel"><div class="big pop">🎉</div><div class="banner">¡Tema completado!</div>'+
+ '<div class="sub" style="text-align:center">'+MEM[k].icon+' '+MEM[k].name+'<br>Lo hiciste en <b>'+MG.moves+'</b> movimientos'+(memBest[k]===MG.moves?' · ¡nuevo récord! ⭐':'')+'</div>'+
+ '<button class="btn" id="again">Jugar otra vez</button><button class="btn-ghost" id="topics">Elegir otro tema</button></div>';
+ document.getElementById('again').onclick=()=>startMem(k);
+ document.getElementById('topics').onclick=()=>{view='memory';render();};
+}
+// =================== navegación ===================
+let view='logic';
+function tabBar(){return '<div class="tabs"><button class="tab '+(view==='logic'?'on':'')+'" data-tab="logic">🧠 Lógica</button><button class="tab '+(view==='memory'?'on':'')+'" data-tab="memory">🃏 Memoria</button></div>';}
+function bindTabs(){document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{view=b.dataset.tab;render();});}
+function render(){if(view==='logic')logicHome();else memoryHome();}
+render();
+</script>
+</body>
+</html>
