@@ -54,3 +54,7 @@ Todo está en `index.html`:
 - Los colores viven en las variables CSS `:root` al inicio del `<style>`.
 
 Hecho con método de aprendizaje sin errores, repasos espaciados y pistas que desaparecen.
+
+Laboratorio avanzado
+
+La aplicación incluye `laboratorio.html`, un recorrido interactivo adicional con ejercicios de lógica (AND/OR/NOT y condiciones anidadas), bucles, listas, algoritmos, SQL y redes. Se accede desde el botón “Abrir laboratorio avanzado” de la pantalla principal. Los resultados y repasos se guardan localmente en el navegador; el calendario propone repasos a 1, 3 y 7 días.
