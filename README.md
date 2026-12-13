@@ -1,69 +1,59 @@
+# Programar
 
-programar
+Aplicación web educativa, ligera y adaptable a móviles para aprender lógica de programación, practicar conceptos técnicos y avanzar hacia el desarrollo de videojuegos con Godot.
 
-Aplicación web interactiva para aprender lógica de programación y memorizar sintaxis con juegos de memoria. Un solo archivo HTML, sin dependencias ni servidor.
+## Módulos
 
-Contenido
+- **Aprende lógica** (`index.html`): secuencias, bucles, condiciones, variables, funciones y juegos de memoria.
+- **Laboratorio avanzado** (`laboratorio.html`): operadores AND/OR/NOT, condiciones anidadas, bucles, listas, algoritmos, SQL y redes.
+- **Taller Godot + GDScript** (`godot.html`): variables, tipos, condicionales, operadores lógicos, bucles, funciones, nodos y señales. Incluye ejemplos y ejercicios interactivos; es un simulador didáctico y no reemplaza el motor Godot.
+- **Aplicación instalable (PWA)**: manifiesto, icono y caché offline mediante service worker.
 
-- 🧠 Lógica — 6 niveles guiados: secuencia, bucles, condiciones, variables, funciones y código real. Cada nivel muestra primero el ejemplo y luego deja practicar con pistas amables (sin castigos).
-- 🃏 Memoria — juego de parejas (16 cartas) para 5 temas:
-  - JavaScript
-  - Python
-  - Bases de datos (SQL)
-  - Redes
-  - Machine learning / IA
+## Probar la aplicación
 
-El progreso de la lógica y el récord de movimientos de cada tema se guardan en el navegador (localStorage).
+La forma más sencilla es abrir el sitio publicado en GitHub Pages. También puedes descargar el código con **Code → Download ZIP**, descomprimirlo y abrir `index.html` en un navegador. Para instalarla como PWA y usar la caché offline, publícala mediante HTTPS; abrir archivos directamente con `file://` no activa el service worker.
 
-Cómo probarla localmente
+## Publicar o actualizar con GitHub Pages
 
-Descarga `index.html` y ábrelo con doble clic en cualquier navegador moderno.
+1. Entra al repositorio **Programar**.
+2. Abre **Settings → Pages**.
+3. En **Build and deployment**, selecciona **Deploy from a branch**.
+4. Selecciona la rama **main** y la carpeta **/(root)**; pulsa **Save**.
+5. Espera a que termine la acción **pages build and deployment**. En la sección Pages aparecerá la dirección pública del sitio.
+6. Cada vez que se incorporen cambios a `main`, GitHub Pages volverá a publicar la web automáticamente.
 
-Publicarla en GitHub Pages
+> Los cambios que estén únicamente en una rama o en una Pull Request no aparecen en el sitio público de Pages basado en `main`. Primero hay que revisar y fusionar la Pull Request.
 
-1. En GitHub, crea un repositorio nuevo llamado `programar`, público, y sin marcar “Add a README” (repositorio vacío).
-2. Entra al repo → Add file → Upload files → sube `index.html` y este `README.md` → Commit changes.
-3. Ve a Settings → Pages:
-   - Source: Deploy from a branch
-   - Branch: main / (root) → Save
-4. Espera 1–2 minutos. Tu app estará en:
+## Instalar en un dispositivo
 
-```
-https://TU-USUARIO.github.io/programar/
-```
+- **Android (Chrome):** abre la web publicada, toca el menú ⋮ y elige **Instalar aplicación** o **Añadir a pantalla de inicio** (el texto depende del navegador).
+- **iPhone/iPad (Safari):** abre la web, toca **Compartir** y luego **Añadir a pantalla de inicio**.
+- **Computadora:** en Chrome o Edge, busca el icono de instalación en la barra de direcciones o usa el menú del navegador.
 
-Alternativa con Git en la terminal
+La disponibilidad de instalación depende del navegador y de que el sitio cumpla los requisitos PWA. La primera visita necesita conexión para descargar los archivos; después, el service worker puede servir los recursos guardados cuando no haya conexión.
 
-```bash
-git init
-git add .
-git commit -m "app programar: lógica + juegos de memoria"
-git branch -M main
-git remote add origin https://github.com/TU-USUARIO/programar.git
-git push -u origin main
-```
+## Progreso y privacidad
 
-(Y luego activa Pages en el paso 3 de arriba.)
+Los ejercicios guardan el progreso en `localStorage` del navegador. Esto significa que:
+- El progreso permanece en el mismo navegador y dispositivo.
+- No se envía a un servidor ni se sincroniza automáticamente entre dispositivos.
+- Borrar los datos del navegador puede borrar el progreso.
 
-Personalizar
+Una futura versión puede incorporar cuentas y sincronización, pero eso requiere un backend, autenticación y reglas de privacidad; no se simula con almacenamiento local.
 
-Todo está en `index.html`:
+## Estructura
 
-- Edita el arreglo `LESSONS` para cambiar los niveles de lógica (formato documentado en el código).
-- Edita el objeto `MEM` para añadir temas o parejas al juego de memoria: cada tema tiene 8 pares `[concepto, significado]`.
-- Los colores viven en las variables CSS `:root` al inicio del `<style>`.
+- `index.html`: pantalla principal y juegos.
+- `laboratorio.html`: prácticas de programación, bases de datos y redes.
+- `godot.html`: ruta de aprendizaje de Godot/GDScript.
+- `manifest.webmanifest`: metadatos de instalación.
+- `sw.js`: caché de recursos y acceso offline.
+- `icon.svg`: icono de la aplicación.
 
-Hecho con método de aprendizaje sin errores, repasos espaciados y pistas que desaparecen.
+## Mantenimiento y escalabilidad
 
-Laboratorio avanzado
-
-La aplicación incluye `laboratorio.html`, un recorrido interactivo adicional con ejercicios de lógica (AND/OR/NOT y condiciones anidadas), bucles, listas, algoritmos, SQL y redes. Se accede desde el botón “Abrir laboratorio avanzado” de la pantalla principal. Los resultados y repasos se guardan localmente en el navegador; el calendario propone repasos a 1, 3 y 7 días.
-
-
-Taller Godot y GDScript
-
-- Abre `godot.html` para practicar variables, condiciones, operadores lógicos, bucles, funciones, nodos y señales.
-- El taller incluye seis unidades interactivas con pistas y seguimiento local.
-- Se añadió un manifiesto PWA y un service worker para permitir instalación como acceso directo y ofrecer caché para uso sin conexión después de la primera visita.
-- Los datos de progreso se guardan en el almacenamiento local de cada navegador/dispositivo; no se sincronizan automáticamente entre dispositivos.
-- GitHub Pages publica los archivos estáticos. El simulador didáctico no sustituye al motor Godot ni ejecuta proyectos .godot.
+- Mantener cada módulo separado para que pueda evolucionar sin mezclar toda la lógica.
+- Usar nombres de claves de almacenamiento versionados (por ejemplo, `programar_lab_v1`) y migraciones si cambia su estructura.
+- Probar en móvil y escritorio después de cada cambio.
+- No guardar contraseñas ni datos sensibles en `localStorage`.
+- Para futuras funciones multiusuario, sincronización, analítica o contenido remoto, diseñar una API y un backend antes de agregar dependencias.
