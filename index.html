@@ -84,9 +84,9 @@ header.app p{margin:4px 0 0;color:var(--muted);font-size:15px}
 .win-panel .big{font-size:64px}
 @media (max-width:420px){.mem-grid{gap:8px}.mb{font-size:12px}}
 </style>
-</head>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"></head>
 <body>
-<header class="app"><h1>programar</h1><p>aprende lógica · memoriza sintaxis con juegos</p><a href="laboratorio.html" style="display:inline-block;margin-top:12px;padding:10px 16px;border-radius:12px;background:#2f6fed;color:#fff;text-decoration:none;font-weight:700">🧪 Abrir laboratorio avanzado</a></header>
+<header class="app"><h1>programar</h1><p>aprende lógica · memoriza sintaxis con juegos</p><a href="laboratorio.html" style="display:inline-block;margin-top:12px;padding:10px 16px;border-radius:12px;background:#2f6fed;color:#fff;text-decoration:none;font-weight:700">🧪 Abrir laboratorio avanzado</a><a href="godot.html" style="display:inline-block;margin:10px 6px 0;padding:10px 16px;border-radius:12px;background:#172554;color:#fff;text-decoration:none;font-weight:700">🎮 Taller Godot + GDScript</a></header>
 <main class="wrap" id="app" aria-live="polite"></main>
 <script>
 // =================== utilidades ===================
@@ -436,5 +436,5 @@ function bindTabs(){document.querySelectorAll('[data-tab]').forEach(b=>b.onclick
 function render(){if(view==='logic')logicHome();else memoryHome();}
 render();
 </script>
-</body>
+<script>if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script></body>
 </html>
