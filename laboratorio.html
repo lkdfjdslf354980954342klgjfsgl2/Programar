@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172554">
+<title>Laboratorio de programación</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#5e687b;--line:#dce3ef;--brand:#315ee8;--good:#16834a;--bad:#b54735}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#172554;color:white;padding:24px 18px 28px}header a{color:#dbeafe}header h1{margin:8px 0;font-size:clamp(25px,6vw,36px)}header p{margin:0;color:#dbeafe;max-width:680px}
+main{max-width:900px;margin:auto;padding:18px}.bar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin:4px 0 16px}
+.progress{height:10px;background:#e1e7f1;border-radius:99px;overflow:hidden;flex:1;min-width:130px}.progress span{display:block;height:100%;background:var(--brand);width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.card,.lesson{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h2{margin:4px 0;font-size:19px}.muted{color:var(--muted)}.tag{font-size:12px;font-weight:700;color:#3153ae;background:#eaf0ff;border-radius:99px;padding:4px 9px;display:inline-block}
+button{font:inherit;cursor:pointer}.primary,.choice,.secondary{border-radius:12px;padding:12px 14px;border:1px solid var(--line);width:100%;margin-top:9px;background:white;color:var(--ink);text-align:left}
+.primary{background:var(--brand);color:white;border-color:var(--brand);font-weight:700;text-align:center}.secondary{text-align:center}
+.choice:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #f4b740;outline-offset:2px}.choice.correct{border-color:var(--good);background:#eaf8ef}.choice.wrong{border-color:var(--bad);background:#fff0ed}
+.code{background:#101827;color:#e6edf8;border-radius:12px;padding:14px;overflow:auto;font:15px/1.6 ui-monospace,monospace;white-space:pre-wrap}
+.lesson{max-width:720px;margin:0 auto}.lesson h2{margin:8px 0}.feedback{min-height:54px;margin:12px 0;padding:10px;border-radius:10px;background:#f0f3f9}.feedback.good{background:#eaf8ef;color:#12683c}.hint{color:#76551b;background:#fff7df;padding:10px;border-radius:10px;margin-top:10px}
+.small{font-size:13px}.hidden{display:none}.pill{border:1px solid var(--line);border-radius:99px;padding:6px 10px;background:white}
+footer{text-align:center;color:var(--muted);padding:24px}
+</style>
+</head>
+<body>
+<header><a href="index.html">← Volver a Programar</a><h1>🧪 Laboratorio de programación</h1><p>Entrena lógica, algoritmos, SQL y redes con ejemplos cortos, pistas y recuperación activa. Avanza a tu ritmo.</p></header>
+<main>
+<section id="home">
+ <div class="bar"><strong id="summary">Tu recorrido</strong><span class="pill" id="due">Repasos pendientes: 0</span></div>
+ <div class="bar"><div class="progress"><span id="progress"></span></div><span id="count" class="small muted">0 de 8 dominados</span></div>
+ <div class="grid" id="catalog"></div>
+ <div class="card" style="margin-top:14px"><h2>🕰️ Repaso espaciado</h2><p class="muted">Al completar una lección, vuelve a ella mañana, en 3 días y en 7 días. Intenta responder antes de mirar la explicación.</p><button class="secondary" id="review">Practicar un repaso pendiente</button></div>
+</section>
+<section id="lesson" class="lesson hidden">
+ <button class="secondary" id="back">← Recorrido</button><div class="tag" id="topic"></div><h2 id="title"></h2><p id="intro" class="muted"></p>
+ <div class="card"><strong>Idea clave</strong><p id="explain"></p><div class="code" id="example"></div></div>
+ <h3 id="question"></h3><div id="answers"></div><div class="feedback" id="feedback" aria-live="polite">Elige una respuesta. Si lo necesitas, pide una pista.</div>
+ <button class="secondary" id="hint">Mostrar pista</button><div id="hintbox" class="hint hidden"></div><button class="primary hidden" id="next">Continuar</button>
+</section>
+</main><footer>Tu progreso se guarda en este dispositivo mediante almacenamiento local.</footer>
+<script>
+const lessons=[
+{topic:"Lógica",title:"AND, OR y NOT",intro:"Los operadores lógicos combinan o invierten condiciones. Son la base de las decisiones.",explain:"AND exige que ambas condiciones sean verdaderas. OR necesita al menos una. NOT invierte el valor.",code:"true AND false  → false\ntrue OR false   → true\nNOT true        → false",q:"Si tienes permiso Y la puerta está abierta, ¿cuándo puedes pasar?",opts:["Cuando se cumplen las dos condiciones","Cuando se cumple cualquiera de las dos","Aunque ninguna se cumpla"],a:0,h:"AND significa «y»: las dos condiciones deben ser verdaderas.",why:"Correcto: AND solo da verdadero cuando ambos lados son verdaderos."},
+{topic:"Lógica",title:"Condiciones anidadas",intro:"Una decisión puede contener otra decisión. Lee cada nivel de dentro hacia fuera.",explain:"Primero se evalúa la condición exterior. Solo si se cumple se ejecuta el bloque interior.",code:"if energia > 0:\n    if tiene_llave:\n        abrir_puerta()",q:"Con energía mayor que cero pero sin llave, ¿se ejecuta abrir_puerta()?",opts:["Sí, porque hay energía","No, porque falta la llave","Siempre"],a:1,h:"Para llegar a la segunda decisión, primero debes pasar la primera; luego también necesitas la llave.",why:"Exacto: ambas condiciones deben cumplirse para abrir la puerta."},
+{topic:"Bucles",title:"Elegir entre for y while",intro:"Los bucles repiten instrucciones, pero no siempre por el mismo motivo.",explain:"for suele recorrer una colección o un número conocido de repeticiones. while repite mientras una condición siga siendo verdadera.",code:"for numero in [1, 2, 3]:\n    mostrar(numero)\n\nwhile vidas > 0:\n    jugar()",q:"Quieres recorrer todos los nombres de una lista. ¿Qué bucle encaja mejor?",opts:["for","while","if"],a:0,h:"Busca el bucle pensado para recorrer elementos de una colección.",why:"Bien: for permite visitar cada elemento de la lista."},
+{topic:"Colecciones",title:"Listas e índices",intro:"Una lista guarda varios elementos ordenados. En muchos lenguajes, el primer índice es cero.",explain:"Si una lista tiene 4 elementos, sus índices son 0, 1, 2 y 3.",code:"frutas = [\"pera\", \"uva\", \"kiwi\"]\nfrutas[0]  → \"pera\"\nfrutas[2]  → \"kiwi\"",q:"¿Qué valor está en frutas[1]?",opts:["pera","uva","kiwi"],a:1,h:"Empieza a contar desde cero: 0 es pera; el siguiente índice es 1.",why:"Correcto: frutas[1] contiene uva."},
+{topic:"Algoritmos",title:"Buscar el mayor",intro:"Un algoritmo es una serie finita y ordenada de pasos para resolver un problema.",explain:"Recorre los valores y conserva el mayor encontrado hasta el momento. Al final, ese valor es la respuesta.",code:"mayor = numeros[0]\npara cada n en numeros:\n    si n > mayor:\n        mayor = n",q:"Al revisar un nuevo número, ¿cuándo actualizas mayor?",opts:["Siempre","Cuando el nuevo número es más grande","Cuando es igual a cero"],a:1,h:"Compara el nuevo valor con el que guardaste como mayor.",why:"Exacto: solo lo reemplazas cuando encuentras uno más grande."},
+{topic:"Bases de datos",title:"SELECT y WHERE",intro:"SQL permite consultar y organizar información almacenada en tablas.",explain:"SELECT indica qué columnas quieres ver. WHERE filtra las filas que cumplen una condición.",code:"SELECT nombre, edad\nFROM estudiantes\nWHERE edad >= 18;",q:"¿Qué hace WHERE edad >= 18?",opts:["Ordena por edad","Muestra solo filas con edad 18 o más","Borra estudiantes"],a:1,h:"WHERE es un filtro: deja pasar las filas que cumplen la comparación.",why:"Muy bien: la consulta devuelve estudiantes cuya edad es al menos 18."},
+{topic:"Redes",title:"DNS y dirección IP",intro:"Para visitar una web usamos nombres fáciles de recordar, pero las redes necesitan direcciones.",explain:"DNS consulta qué dirección IP corresponde a un nombre de dominio. No es lo mismo que el router ni que HTTP.",code:"navegador → consulta DNS\nDNS → dirección IP\nnavegador → conecta con el servidor",q:"¿Cuál es la función principal de DNS?",opts:["Traducir nombres de dominio a direcciones IP","Cifrar todos los archivos","Asignar contraseñas"],a:0,h:"Piensa en una agenda que encuentra el número asociado a un nombre.",why:"Correcto: DNS resuelve nombres de dominio a direcciones IP."},
+{topic:"Redes",title:"HTTP y HTTPS",intro:"El navegador y un servidor intercambian solicitudes y respuestas mediante protocolos.",explain:"HTTPS es HTTP protegido con cifrado TLS. Ayuda a proteger la comunicación y verificar el servidor.",code:"Cliente -- solicitud HTTPS --> Servidor\nCliente <-- respuesta HTTPS -- Servidor",q:"¿Qué aporta HTTPS frente a HTTP?",opts:["Más colores en la página","Protección criptográfica de la comunicación","Evita que existan errores de código"],a:1,h:"La S final se asocia con una conexión segura mediante TLS.",why:"Así es: HTTPS protege la comunicación entre el navegador y el servidor."}
+];
+const key="programar_lab_v1";
+let state={done:[],reviews:{},attempts:{}};
+try{state={...state,...JSON.parse(localStorage.getItem(key)||"{}")}}catch(e){}
+const $=id=>document.getElementById(id);
+let current=0,reviewMode=false,answered=false;
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch(e){}}
+function dueCount(){const now=Date.now();return Object.values(state.reviews).filter(d=>d<=now).length}
+function drawHome(){
+ $("home").classList.remove("hidden");$("lesson").classList.add("hidden");
+ const done=lessons.filter((_,i)=>state.done.includes(i)).length;
+ $("summary").textContent="Tu recorrido · "+done+" lecciones dominadas";
+ $("count").textContent=done+" de "+lessons.length+" dominadas";
+ $("progress").style.width=(done/lessons.length*100)+"%";
+ $("due").textContent="Repasos pendientes: "+dueCount();
+ $("catalog").innerHTML=lessons.map((l,i)=>'<article class="card"><span class="tag">'+l.topic+'</span><h2>'+(state.done.includes(i)?"⭐ ":"")+l.title+'</h2><p class="muted small">'+l.intro+'</p><button class="primary" data-open="'+i+'">'+(state.done.includes(i)?"Repasar":"Estudiar")+'</button></article>').join("");
+ document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openLesson(+b.dataset.open,false));
+}
+function openLesson(i,review){
+ current=i;reviewMode=review;answered=false;
+ $("home").classList.add("hidden");$("lesson").classList.remove("hidden");
+ const l=lessons[i];$("topic").textContent=l.topic;$("title").textContent=l.title;$("intro").textContent=l.intro;$("explain").textContent=l.explain;$("example").textContent=l.code;$("question").textContent=l.q;
+ $("answers").innerHTML=l.opts.map((o,j)=>'<button class="choice" data-answer="'+j+'">'+o+'</button>').join("");
+ $("feedback").textContent="Responde de memoria antes de consultar la pista.";$("feedback").className="feedback";
+ $("hintbox").classList.add("hidden");$("hintbox").textContent=l.h;$("next").classList.add("hidden");
+ document.querySelectorAll("[data-answer]").forEach(b=>b.onclick=()=>answer(+b.dataset.answer));
+}
+function answer(n){
+ if(answered)return;answered=true;
+ const l=lessons[current],ok=n===l.a;
+ document.querySelectorAll("[data-answer]").forEach((b,i)=>{if(i===l.a)b.classList.add("correct");else if(i===n)b.classList.add("wrong");b.disabled=true});
+ $("feedback").textContent=(ok?"¡Correcto! ":"Vamos a corregirlo. ")+l.why;
+ $("feedback").className="feedback "+(ok?"good":"");
+ state.attempts[current]=(state.attempts[current]||0)+1;
+ if(ok){
+  if(!state.done.includes(current))state.done.push(current);
+  const now=Date.now(),old=state.reviews[current];
+  state.reviews[current]=now+(reviewMode?3:1)*86400000;
+  if(reviewMode)state.reviews[current]=now+7*86400000;
+  save();
+ }else save();
+ $("next").textContent=current===lessons.length-1?"Volver al recorrido":"Siguiente lección";
+ $("next").classList.remove("hidden");
+}
+$("hint").onclick=()=>{$("hintbox").classList.remove("hidden")};
+$("next").onclick=()=>{if(current<lessons.length-1)openLesson(current+1,false);else drawHome()};
+$("back").onclick=drawHome;
+$("review").onclick=()=>{
+ const now=Date.now(),i=lessons.findIndex((_,j)=>state.reviews[j]&&state.reviews[j]<=now);
+ if(i<0){alert("No hay repasos pendientes todavía. ¡Vuelve mañana para practicar!");return}
+ openLesson(i,true);
+};
+drawHome();
+</script>
+</body></html>
