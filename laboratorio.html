@@ -85,9 +85,11 @@ function answer(n){
  state.attempts[current]=(state.attempts[current]||0)+1;
  if(ok){
   if(!state.done.includes(current))state.done.push(current);
-  const now=Date.now(),old=state.reviews[current];
-  state.reviews[current]=now+(reviewMode?3:1)*86400000;
-  if(reviewMode)state.reviews[current]=now+7*86400000;
+  const now=Date.now();
+  state.reviewStep=state.reviewStep||{};
+  const step=reviewMode?Math.min((state.reviewStep[current]||0)+1,2):0;
+  state.reviewStep[current]=step;
+  state.reviews[current]=now+[1,3,7][step]*86400000;
   save();
  }else save();
  $("next").textContent=current===lessons.length-1?"Volver al recorrido":"Siguiente lección";
