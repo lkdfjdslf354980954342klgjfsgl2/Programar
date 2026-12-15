@@ -4,6 +4,8 @@ Aplicación web educativa, ligera y adaptable a móviles para aprender lógica d
 
 ## Módulos
 
+- **Gimnasio de memoria** (`memoria.html`): 24 retos de sintaxis de Python, JavaScript y SQL, flashcards, lógica, palacio de memoria y asociaciones numéricas.
+
 - **Aprende lógica** (`index.html`): secuencias, bucles, condiciones, variables, funciones y juegos de memoria.
 - **Laboratorio avanzado** (`laboratorio.html`): operadores AND/OR/NOT, condiciones anidadas, bucles, listas, algoritmos, SQL y redes.
 - **Taller Godot + GDScript** (`godot.html`): variables, tipos, condicionales, operadores lógicos, bucles, funciones, nodos y señales. Incluye ejemplos y ejercicios interactivos; es un simulador didáctico y no reemplaza el motor Godot.
