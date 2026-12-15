@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172554"><title>Gimnasio de memoria | Programar</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#172033;--muted:#64748b;--line:#dce4ef;--blue:#315ee8;--green:#087f5b;--amber:#a65d00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui, sans-serif}.wrap{max-width:850px;margin:auto;padding:18px}
+header{background:#172554;color:white;padding:24px;border-radius:20px}header h1{margin:0;font-size:clamp(25px,5vw,36px)}header p{color:#dbeafe;margin:6px 0 0}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tab,button,select,input{font:inherit}.tab,button{border:0;border-radius:12px;padding:11px 15px;background:var(--blue);color:white;font-weight:650;cursor:pointer}.tab{background:white;color:var(--ink);border:1px solid var(--line)}.tab.active{background:var(--ink);color:white}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 4px 16px #1b2a4410}.muted{color:var(--muted)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.tag{display:inline-block;border-radius:30px;background:#eaf0ff;color:#2547b9;padding:4px 10px;font-size:13px}.prompt{font-size:21px;font-weight:750;margin:12px 0}.answer{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);margin:6px 0;text-align:left}.answer:hover{border-color:var(--blue)}input,select{padding:12px;border:1px solid var(--line);border-radius:10px;width:100%;background:white;color:var(--ink)}.feedback{padding:12px;border-radius:12px;margin-top:12px;background:#eef4ff}.good{background:#e8f7ef;color:#075b40}.hint{background:#fff5df;color:#754500}.hidden{display:none!important}.big{font-size:34px;font-weight:800}.progress{height:9px;background:#e5eaf2;border-radius:20px;overflow:hidden}.progress span{display:block;height:100%;background:var(--blue);width:0}.map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.room{background:#f0f4ff;border:1px dashed #9db4f7;border-radius:12px;padding:12px}.small{font-size:13px}.footer{padding:20px;text-align:center;color:var(--muted)}button:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}@media(max-width:520px){.wrap{padding:12px}.map{grid-template-columns:1fr}.card{padding:15px}.prompt{font-size:19px}}
+</style></head>
+<body><main class="wrap">
+<header><span class="tag">PROGRAMAR · ENTRENAMIENTO</span><h1>Gimnasio de memoria y sintaxis</h1><p>Recordar · practicar · explicar · aplicar. Python, JavaScript, SQL y lógica.</p></header>
+<nav id="nav"><button class="tab active" data-view="practice">Retos</button><button class="tab" data-view="cards">Flashcards</button><button class="tab" data-view="palace">Palacio mental</button><button class="tab" data-view="progress">Progreso</button></nav>
+<section id="practice" class="card"><div class="row"><span class="tag" id="category">Python</span><span class="muted small" id="counter"></span></div><div class="progress"><span id="bar"></span></div><div class="prompt" id="question"></div><div id="choices"></div><div id="hint" class="feedback hint hidden"></div><div id="result" class="feedback hidden" aria-live="polite"></div><div class="row" style="margin-top:12px"><button id="hintBtn" type="button">💡 Ver pista</button><button id="nextBtn" type="button" disabled>Siguiente reto →</button></div></section>
+<section id="cards" class="card hidden"><span class="tag">RECUPERACIÓN ACTIVA</span><div class="muted small" id="cardCount"></div><div class="prompt" id="front"></div><div id="back" class="feedback hidden"></div><div class="row"><button id="reveal">Mostrar respuesta</button><button id="known" class="hidden">✓ Lo recordé</button><button id="again" class="hidden" style="background:#a65d00">↻ Repasar</button></div></section>
+<section id="palace" class="card hidden"><span class="tag">PALACIO DE LA MEMORIA</span><h2>Tu recorrido mental: la casa del código</h2><p>Asocia cada concepto con un lugar conocido. Imagina una escena exagerada y luego intenta recuperar el concepto sin mirar.</p><div class="map" id="rooms"></div><div class="feedback"><b>Cómo practicar:</b> cierra los ojos unos segundos, recorre los lugares en el mismo orden y recupera el concepto. Después crea tus propias imágenes.</div><h3>Asociación numérica inspirada en Dominic</h3><p>El sistema Dominic asocia números con iniciales y personajes. Esta pequeña práctica usa asociaciones de ejemplo para recordar números de pasos; no es una regla universal del método.</p><div class="prompt">¿Qué paso representa el número 3 en este ejemplo?</div><button class="answer" data-dom="3">3 = C / Charlie Chaplin</button><button class="answer" data-dom="1">1 = A / Albert Einstein</button><button class="answer" data-dom="2">2 = B / Bruce Lee</button><div id="domResult" class="feedback hidden"></div></section>
+<section id="progress" class="card hidden"><h2>Tu progreso</h2><div class="row"><div><div class="big" id="score">0</div><div class="muted">aciertos</div></div><div><div class="big" id="streak">0</div><div class="muted">racha</div></div><div><div class="big" id="due">0</div><div class="muted">para repasar</div></div></div><p class="muted">Los datos se guardan en este dispositivo. Para sincronizar entre dispositivos hará falta una cuenta y una base de datos.</p><button id="reset" style="background:#9b2c2c">Reiniciar progreso</button></section>
+<p class="footer"><a href="index.html">← Volver a Programar</a> · Entrena 10–15 minutos y vuelve a recuperar lo aprendido otro día.</p>
+</main>
+<script>
+const tasks=[
+["Python","¿Cómo se muestra Hola en pantalla?","print('Hola')",["echo('Hola')","console.log('Hola')"],"Python usa print() para mostrar información."],
+["Python","Completa: crear una variable llamada edad con valor 14.","edad = 14",["let edad = 14;","int edad := 14"],"La asignación en Python usa = y no requiere let."],
+["Python","¿Qué símbolo inicia un bloque después de if?","Dos puntos : ",["Llaves { }","Paréntesis ( )"],"Después de la condición se escribe : y luego se indenta."],
+["Python","¿Qué palabra define una función?","def",["function","fun"],"La definición empieza con def nombre(...):"],
+["Python","¿Cómo recorres una lista llamada frutas?","for fruta in frutas:",["foreach fruta of frutas","loop frutas as fruta"],"Python usa for elemento in colección."],
+["Python","¿Qué devuelve len([4,7,9])?","3",["2","9"],"len cuenta la cantidad de elementos."],
+["Python","¿Cómo se comprueba igualdad?","==",["=","==="],"Un = asigna; == compara valores."],
+["Python","¿Cómo se escribe una condición alternativa?","elif",["elseif","else if"],"Python usa if, elif y else."],
+["JavaScript","¿Cómo declaras una constante?","const nombre = 'Ada';",["constant nombre = 'Ada';","let const nombre"],"Usa const cuando no reasignarás la variable."],
+["JavaScript","¿Qué muestra un mensaje en consola?","console.log('Hola');",["print('Hola')","echo 'Hola'"],"En JavaScript del navegador/Node se usa console.log."],
+["JavaScript","¿Qué operador compara valor y tipo?","===",["=","!="],"=== es igualdad estricta."],
+["JavaScript","¿Cómo se declara una función flecha?","const sumar = (a,b) => a+b;",["def sumar(a,b):","function => sumar(a,b)"],"La flecha => define una función arrow."],
+["JavaScript","¿Qué propiedad cuenta elementos de un array?","array.length",["array.size()","len(array)"],"Los arrays tienen la propiedad length."],
+["JavaScript","¿Cómo agregas al final de un array?","array.push(valor);",["array.add(valor);","array.append(valor);"],"push agrega un elemento al final."],
+["JavaScript","¿Qué palabra devuelve un resultado de función?","return",["yield","output"],"return entrega el valor al código que llamó."],
+["SQL","¿Qué instrucción consulta filas?","SELECT * FROM alumnos;",["GET * IN alumnos;","OPEN alumnos;"],"SELECT lee datos de una tabla."],
+["SQL","¿Cómo filtras filas por edad mayor a 18?","WHERE edad > 18",["HAVING edad > 18 siempre","FILTER edad > 18"],"WHERE filtra filas antes de agrupar."],
+["SQL","¿Qué ordena resultados?","ORDER BY nombre ASC",["SORT nombre","GROUP nombre"],"ORDER BY ordena; ASC es ascendente."],
+["SQL","¿Qué limita resultados en SQLite?","LIMIT 5",["TOP 5 obligatorio","STOP 5"],"LIMIT limita el número de filas devueltas."],
+["SQL","¿Qué clave identifica de forma única cada fila?","PRIMARY KEY",["FOREIGN KEY","INDEX solamente"],"La clave primaria identifica cada registro."],
+["Lógica","¿Qué resultado da true AND false?","false",["true","null"],"AND solo es verdadero si ambas condiciones lo son."],
+["Lógica","¿Qué resultado da NOT true?","false",["true","0.5"],"NOT invierte el valor lógico."],
+["Lógica","¿Cuántas vueltas hace for i=0; i<3; i++?","3",["2","4"],"Se ejecuta con i igual a 0, 1 y 2."],
+["Lógica","¿Qué estructura repite mientras una condición sea verdadera?","while",["if","switch"],"while vuelve a comprobar la condición en cada vuelta."]
+];
+const $=id=>document.getElementById(id),key="programar_memoria_v1";
+let state={done:[],reviews:{},right:0,streak:0};try{state={...state,...JSON.parse(localStorage.getItem(key)||"{}")}}catch(e){}
+let order=[...tasks.keys()],at=0,answered=false,cardAt=0;
+function save(){localStorage.setItem(key,JSON.stringify(state))}
+function dueCount(){return Object.values(state.reviews).filter(t=>t<=Date.now()).length}
+function showTask(){let t=tasks[order[at]];answered=false;$("category").textContent=t[0];$("counter").textContent=(at+1)+" / "+tasks.length;$("bar").style.width=((at+1)/tasks.length*100)+"%";$("question").textContent=t[1];$("choices").innerHTML="";[t[2],...t[3]].sort(()=>Math.random()-.5).forEach(v=>{let b=document.createElement("button");b.className="answer";b.textContent=v;b.onclick=()=>answer(v);$("choices").append(b)});$("hint").classList.add("hidden");$("result").classList.add("hidden");$("nextBtn").disabled=true}
+function answer(v){if(answered)return;answered=true;let t=tasks[order[at]],ok=v===t[2];if(ok){state.right++;state.streak++;state.done.push(order[at]);state.reviews[order[at]]=Date.now()+86400000}else{state.streak=0;state.reviews[order[at]]=Date.now()+300000}save();$("result").textContent=(ok?"¡Correcto! ":"Todavía no. Respuesta: "+t[2]+". ")+t[4];$("result").classList.remove("hidden");$("result").classList.toggle("good",ok);$("nextBtn").disabled=false}
+$("hintBtn").onclick=()=>{$("hint").textContent="Pista: "+tasks[order[at]][4];$("hint").classList.remove("hidden")};
+$("nextBtn").onclick=()=>{at=(at+1)%order.length;showTask()};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));["practice","cards","palace","progress"].forEach(id=>$(id).classList.toggle("hidden",id!==b.dataset.view));if(b.dataset.view==="cards")showCard();if(b.dataset.view==="progress")showProgress()});
+const cards=tasks.map(t=>({f:t[1],b:t[2]+" — "+t[4]}));
+function showCard(){let c=cards[cardAt%cards.length];$("front").textContent=c.f;$("back").textContent=c.b;$("back").classList.add("hidden");$("reveal").classList.remove("hidden");$("known").classList.add("hidden");$("again").classList.add("hidden");$("cardCount").textContent="Tarjeta "+(cardAt+1)+" / "+cards.length}
+$("reveal").onclick=()=>{$("back").classList.remove("hidden");$("reveal").classList.add("hidden");$("known").classList.remove("hidden");$("again").classList.remove("hidden")};
+$("known").onclick=()=>{let i=cardAt%cards.length;state.reviews["c"+i]=Date.now()+86400000;save();cardAt++;showCard()};
+$("again").onclick=()=>{let i=cardAt%cards.length;state.reviews["c"+i]=Date.now()+300000;save();cardAt++;showCard()};
+const rooms=[["Puerta","VARIABLES: imagina una caja con una etiqueta."],["Perchero","TIPOS: cada abrigo representa un tipo de dato."],["Cocina","CONDICIONES: un semáforo decide qué camino tomar."],["Escalera","BUCLES: subes escalones contando cada vuelta."],["Biblioteca","FUNCIONES: un bibliotecario recibe datos y devuelve un libro."],["Garaje","ARRAYS: casilleros numerados guardan elementos."],["Escritorio","SQL: una ficha busca filas en un archivador."],["Ventana","REDES: una carta viaja por direcciones hasta su destino."]];
+$("rooms").innerHTML=rooms.map((r,i)=>'<div class="room"><b>'+(i+1)+". "+r[0]+'</b><br>'+r[1]+'</div>').join("");
+document.querySelectorAll("[data-dom]").forEach(b=>b.onclick=()=>{$("domResult").textContent=b.dataset.dom==="3"?"¡Bien! En esta asociación de ejemplo, 3 corresponde a C / Charlie Chaplin.":"Prueba otra asociación: el ejemplo asigna 3 a C."; $("domResult").classList.remove("hidden")});
+function showProgress(){$("score").textContent=state.right;$("streak").textContent=state.streak;$("due").textContent=dueCount()}
+$("reset").onclick=()=>{if(confirm("¿Reiniciar el progreso guardado en este dispositivo?")){state={done:[],reviews:{},right:0,streak:0};save();showProgress()}}
+showTask();showCard();showProgress();
+</script></body></html>
