@@ -67,3 +67,5 @@ Una futura versión puede incorporar cuentas y sincronización, pero eso requier
 - **Lógica de la sintaxis** (`logica_sintaxis.html`): semántica, puntuación, símbolos, acceso a propiedades y métodos, precedencia de operadores y constructor visual de expresiones.
 
 - **Simulador de ejecución** (`simulador_ejecucion.html`): seguimiento paso a paso de variables, condiciones, bucles, llamadas a funciones y listas.
+
+- **Editor visual de sintaxis** (`editor_sintaxis.html`): 10 retos progresivos para corregir paréntesis, comillas, bloques, comparaciones, propiedades, índices, argumentos, llaves, indentación y precedencia. Incluye pistas y explicación de cada respuesta.
