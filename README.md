@@ -63,3 +63,7 @@ Una futura versión puede incorporar cuentas y sincronización, pero eso requier
 - **Laboratorio DOM, ciberseguridad e IA** (`dom_ia_ciberseguridad.html`): árbol DOM interactivo, conexión HTML/JavaScript/Python, ciberseguridad defensiva, machine learning e IA responsable.
 
 - **Laboratorio de pensamiento lógico** (`pensamiento_logico.html`): descomposición de problemas, seguimiento de variables, lógica booleana, depuración, diseño de algoritmos y explicación del razonamiento.
+
+- **Lógica de la sintaxis** (`logica_sintaxis.html`): semántica, puntuación, símbolos, acceso a propiedades y métodos, precedencia de operadores y constructor visual de expresiones.
+
+- **Simulador de ejecución** (`simulador_ejecucion.html`): seguimiento paso a paso de variables, condiciones, bucles, llamadas a funciones y listas.
