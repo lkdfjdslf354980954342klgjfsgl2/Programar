@@ -69,3 +69,5 @@ Una futura versión puede incorporar cuentas y sincronización, pero eso requier
 - **Simulador de ejecución** (`simulador_ejecucion.html`): seguimiento paso a paso de variables, condiciones, bucles, llamadas a funciones y listas.
 
 - **Editor visual de sintaxis** (`editor_sintaxis.html`): 10 retos progresivos para corregir paréntesis, comillas, bloques, comparaciones, propiedades, índices, argumentos, llaves, indentación y precedencia. Incluye pistas y explicación de cada respuesta.
+
+- **Estudio de proyectos** (`estudio_proyectos.html`): guía integradora para convertir una idea en una aplicación. Incluye definición del problema, alcance MVP, pantallas, datos, arquitectura, algoritmos, pruebas, publicación y exportación del plano y un prototipo HTML inicial.
