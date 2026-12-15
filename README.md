@@ -59,4 +59,7 @@ Una futura versión puede incorporar cuentas y sincronización, pero eso requier
 - Probar en móvil y escritorio después de cada cambio.
 - No guardar contraseñas ni datos sensibles en `localStorage`.
 - Para futuras funciones multiusuario, sincronización, analítica o contenido remoto, diseñar una API y un backend antes de agregar dependencias.
-\n- **Laboratorio DOM, ciberseguridad e IA** (`dom_ia_ciberseguridad.html`): árbol DOM interactivo, conexión HTML/JavaScript/Python, ciberseguridad defensiva, machine learning e IA responsable.\n
+
+- **Laboratorio DOM, ciberseguridad e IA** (`dom_ia_ciberseguridad.html`): árbol DOM interactivo, conexión HTML/JavaScript/Python, ciberseguridad defensiva, machine learning e IA responsable.
+
+- **Laboratorio de pensamiento lógico** (`pensamiento_logico.html`): descomposición de problemas, seguimiento de variables, lógica booleana, depuración, diseño de algoritmos y explicación del razonamiento.
