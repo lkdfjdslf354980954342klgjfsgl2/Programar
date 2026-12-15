@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172554"><title>Estudio de proyectos · Programar</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#172033;--muted:#5d687b;--line:#dce4ef;--brand:#315ee8;--good:#16834a;--gold:#9a6500}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}header{background:#172554;color:#fff;padding:23px 18px}header a{color:#dbeafe}header h1{font-size:clamp(26px,6vw,38px);margin:12px 0 4px}header p{margin:0;color:#dbeafe;max-width:850px}main{max-width:1000px;margin:auto;padding:18px}.panel,.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;margin:13px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.grid .card{margin:0}.steps{display:flex;gap:7px;overflow:auto;padding:4px 0 12px}.step{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:99px;padding:9px 13px;cursor:pointer;color:var(--muted);font-weight:650}.step.active{background:var(--brand);border-color:var(--brand);color:#fff}.step.done{border-color:var(--good);color:var(--good)}h2{margin:4px 0 7px}h3{margin:0 0 7px}.muted{color:var(--muted)}label{display:block;font-weight:650;margin:12px 0 5px}input,textarea,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}textarea{min-height:86px;resize:vertical}.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:10px}.check{display:flex;gap:9px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}.check input{width:auto;margin-top:5px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.btn{border:0;border-radius:10px;background:var(--brand);color:#fff;padding:12px 16px;font-weight:700;font-size:15px;cursor:pointer}.btn.alt{background:#e7ecf5;color:var(--ink)}.btn.green{background:var(--good)}.hidden{display:none}.meter{height:10px;background:#e4eaf3;border-radius:99px;overflow:hidden}.meter>div{height:100%;width:0;background:var(--good);transition:width .2s}.pill{display:inline-block;border-radius:99px;background:#eaf0ff;color:#2346ac;padding:5px 10px;font-size:13px;font-weight:700}.code{white-space:pre-wrap;overflow-wrap:anywhere;background:#101827;color:#e7edf7;border-radius:12px;padding:15px;font:13px/1.65 ui-monospace,monospace}.output{background:#f8fafc;border:1px dashed #9aa9be;border-radius:12px;padding:15px;white-space:pre-wrap}.hint{background:#fff8e6;border-left:4px solid #e0a000;padding:10px 12px;border-radius:8px}.footer{text-align:center;color:var(--muted);font-size:13px;margin:25px 0}
+</style></head>
+<body>
+<header><a href="index.html">← Volver a Programar</a><div class="pill" style="margin-top:15px">PROYECTO INTEGRADOR</div><h1>🏗️ Estudio de proyectos</h1><p>Aprende a convertir una idea en una aplicación: define el problema, diseña pantallas, organiza datos, construye la lógica, prueba y publica. El estudio te guía; tú tomas las decisiones.</p></header>
+<main>
+<section class="panel"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>Tu ruta de construcción</strong><span id="percent" class="muted">0% completado</span></div><div class="meter" style="margin:9px 0"><div id="meter"></div></div><div class="steps" id="steps"></div></section>
+<section class="panel" id="workspace"></section>
+<section class="grid">
+<div class="card"><h3>🧠 Regla de oro</h3><p class="muted">No empieces escribiendo cientos de líneas. Primero explica qué problema resuelve tu app, quién la usará y cuál es la versión más pequeña que ya aporta valor.</p></div>
+<div class="card"><h3>🧪 Aprendizaje real</h3><p class="muted">Cada etapa termina con una decisión o comprobación. Si no puedes explicar una parte con tus palabras, vuelve a los módulos de lógica, sintaxis o bases de datos.</p></div>
+<div class="card"><h3>🔐 Construcción responsable</h3><p class="muted">No guardes contraseñas ni datos privados en el navegador. Para cuentas, pagos o sincronización se necesita backend, autenticación y controles de seguridad.</p></div>
+</section>
+<div class="footer">El plan se guarda en este navegador. Exporta tu documento para conservarlo o compartirlo.</div>
+</main>
+<script>
+const KEY="programar_project_studio_v1";
+const blank={name:"Mi primera aplicación",problem:"",users:"",platform:"web",kind:"web",goal:"",features:["Inicio y navegación"],screens:"",data:"",rules:"",stack:"HTML, CSS y JavaScript",tests:"",notes:"",checks:{}};
+let p;try{p=Object.assign({},blank,JSON.parse(localStorage.getItem(KEY)||"{}"));p.checks=p.checks||{};}catch(e){p={...blank};}
+const stages=[
+{title:"1. Idea",render:()=>`
+<h2>1. Define el problema</h2><p class="muted">Una buena aplicación empieza con una necesidad concreta, no con una tecnología de moda.</p>
+<label for="name">Nombre provisional</label><input id="name" data-field="name" value="${esc(p.name)}">
+<label for="problem">¿Qué problema resolverá?</label><textarea id="problem" data-field="problem" placeholder="Ej.: ayudar a estudiantes a organizar sus tareas y recordar fechas">${esc(p.problem)}</textarea>
+<label for="users">¿Quién la utilizará?</label><input id="users" data-field="users" value="${esc(p.users)}" placeholder="Ej.: estudiantes, docentes, familias...">
+<label for="goal">¿Cómo sabrás que funciona?</label><textarea id="goal" data-field="goal" placeholder="Ej.: una persona puede crear una tarea y verla en su lista">${esc(p.goal)}</textarea>
+<div class="hint">Prueba de claridad: completa esta frase: “Mi aplicación ayuda a ___ a ___ porque ___”. Si no puedes, reduce o aclara la idea.</div>`},
+{title:"2. Alcance",render:()=>`
+<h2>2. Decide qué construir primero</h2><p class="muted">Elige el tipo de proyecto y la plataforma. Luego selecciona funciones para la primera versión (MVP).</p>
+<label for="kind">Tipo de aplicación</label><select id="kind" data-field="kind"><option value="web">Aplicación web</option><option value="game">Videojuego</option><option value="learning">Aplicación educativa</option><option value="data">Aplicación de datos</option></select>
+<label for="platform">¿Dónde funcionará?</label><select id="platform" data-field="platform"><option value="web">Navegador / móvil / computadora</option><option value="android">Android</option><option value="desktop">Computadora</option><option value="cross">Varias plataformas</option></select>
+<label>Funciones iniciales</label><div class="checks" id="featureChecks"></div>
+<label for="notes">¿Qué dejarás para una versión futura?</label><textarea id="notes" data-field="notes" placeholder="Ej.: cuentas de usuario, chat, sincronización...">${esc(p.notes)}</textarea>`},
+{title:"3. Diseño",render:()=>`
+<h2>3. Diseña la experiencia</h2><p class="muted">Piensa qué ve y qué puede hacer la persona. Cada pantalla debe tener un propósito.</p>
+<label for="screens">Lista de pantallas y su función</label><textarea id="screens" data-field="screens" placeholder="Inicio: muestra el resumen.\nCrear: permite agregar un elemento.\nDetalle: muestra información y acciones.">${esc(p.screens)}</textarea>
+<div class="hint">Dibuja cada pantalla en papel o en un esquema simple. Marca botones, entradas, mensajes de error y cómo volver atrás.</div>
+<div class="grid"><div class="card"><strong>Entrada</strong><p class="muted">¿Qué información aporta el usuario?</p></div><div class="card"><strong>Proceso</strong><p class="muted">¿Qué reglas aplica la app?</p></div><div class="card"><strong>Salida</strong><p class="muted">¿Qué resultado muestra?</p></div></div>`},
+{title:"4. Datos y arquitectura",render:()=>`
+<h2>4. Organiza datos y tecnologías</h2><p class="muted">Describe la información que tu aplicación necesita y cómo se relacionan sus partes.</p>
+<label for="data">Datos principales (entidades y campos)</label><textarea id="data" data-field="data" placeholder="Tarea: id, titulo, fecha, completada.\nUsuario: id, nombre.\nRelación: un usuario puede tener muchas tareas.">${esc(p.data)}</textarea>
+<label for="stack">Tecnologías que piensas utilizar</label><input id="stack" data-field="stack" value="${esc(p.stack)}">
+<div class="grid"><div class="card"><strong>Interfaz</strong><p class="muted">HTML/CSS/JS o Godot UI.</p></div><div class="card"><strong>Lógica</strong><p class="muted">Funciones, condiciones, eventos y validaciones.</p></div><div class="card"><strong>Datos</strong><p class="muted">LocalStorage para prototipo; SQL y backend cuando haga falta.</p></div></div>
+<div class="hint">No necesitas servidor para toda app. Una primera versión local puede ser suficiente; decide según los requisitos y los riesgos de los datos.</div>`},
+{title:"5. Lógica",render:()=>`
+<h2>5. Describe el algoritmo</h2><p class="muted">Antes del código, escribe las reglas en lenguaje cotidiano o pseudocódigo.</p>
+<label for="rules">Reglas y pasos principales</label><textarea id="rules" data-field="rules" placeholder="Cuando la persona pulsa Guardar:\n1. Leer el título.\n2. Si está vacío, mostrar un aviso.\n3. Si no, crear la tarea.\n4. Actualizar la lista.">${esc(p.rules)}</textarea>
+<div class="hint">Para cada función identifica: entradas, validaciones, pasos, resultado y posibles errores. Luego tradúcelo a código.</div>
+<div class="code">SI titulo está vacío:\n    mostrar aviso\nSI NO:\n    guardar elemento\n    actualizar pantalla</div>`},
+{title:"6. Pruebas",render:()=>`
+<h2>6. Comprueba que funciona</h2><p class="muted">No basta con que funcione una vez. Prueba situaciones normales, límites y errores.</p>
+<label for="tests">Casos de prueba (entrada → resultado esperado)</label><textarea id="tests" data-field="tests" placeholder="Título válido → se guarda.\nTítulo vacío → aparece aviso.\nLista sin elementos → muestra estado vacío.\nRecargar → los datos siguen disponibles si se guardan localmente.">${esc(p.tests)}</textarea>
+<div class="checks" id="qualityChecks"></div>`},
+{title:"7. Publicación",render:()=>`
+<h2>7. Prepara la publicación</h2><p class="muted">La publicación es una etapa más del desarrollo, no el final del aprendizaje.</p>
+<div class="checks" id="releaseChecks"></div>
+<label for="goal">Criterio de versión 1</label><p class="muted">Tu criterio de éxito está definido en la etapa 1. Revísalo antes de publicar.</p>
+<div class="hint">En proyectos web estáticos puedes publicar con GitHub Pages. Si necesitas usuarios, permisos, datos compartidos o secretos, diseña un backend seguro antes de publicarlo.</div>`},
+{title:"8. Construir",render:()=>`
+<h2>8. Tu plano de construcción</h2><p class="muted">Revisa el resumen. Cuando puedas explicar cada decisión, comienza a implementar una función pequeña, pruébala y continúa.</p>
+<div id="summary" class="output"></div>
+<div class="actions"><button class="btn green" id="downloadPlan">⬇ Descargar plano del proyecto (.md)</button><button class="btn" id="downloadStarter">⬇ Descargar prototipo inicial (.html)</button></div>
+<div class="hint">El prototipo es una base didáctica de interfaz, no una aplicación avanzada terminada. Completa la lógica, persistencia, accesibilidad y pruebas paso a paso.</div>`}
+];
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+let current=0;
+const features=["Registro o captura de información","Lista y búsqueda","Filtros y ordenamiento","Edición y eliminación","Guardado de datos","Panel de progreso","Notificaciones","Accesibilidad","Exportar información","Modo sin conexión"];
+const quality=["Probé el camino normal","Probé campos vacíos o inválidos","Probé valores límite","Probé en pantalla pequeña","Probé con teclado y lector/zoom","Revisé mensajes y errores"];
+const release=["Nombre y descripción claros","Icono y diseño adaptables","No hay claves ni contraseñas en el código","Permisos y datos revisados","README con instrucciones","Probé el enlace publicado"];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(p));}catch(e){} updateMeter();}
+function updateMeter(){const done=Object.values(p.checks).filter(Boolean).length;const fields=["name","problem","users","goal","screens","data","rules","tests"];const filled=fields.filter(k=>String(p[k]||"").trim()).length;const total=fields.length+quality.length+release.length;const pct=Math.round((filled+done)/total*100);$("meter").style.width=pct+"%";$("percent").textContent=pct+"% completado";}
+function $(id){return document.getElementById(id);}
+function makeChecks(container,items,prefix){$(container).innerHTML=items.map((s,i)=>{const id=prefix+i;return '<label class="check"><input type="checkbox" data-check="'+id+'" '+(p.checks[id]?"checked":"")+'><span>'+esc(s)+'</span></label>';}).join("");}
+function draw(){ $("steps").innerHTML=stages.map((s,i)=>'<button class="step '+(i===current?"active":"")+'" data-stage="'+i+'">'+(i+1)+". "+s.title.split(". ")[1]+'</button>').join("");$("steps").querySelectorAll("button").forEach(b=>b.onclick=()=>{capture();current=+b.dataset.stage;draw();});$("workspace").innerHTML=stages[current].render()+ '<div class="actions">'+(current?'<button class="btn alt" id="prev">← Anterior</button>':"")+(current<stages.length-1?'<button class="btn" id="next">Guardar y continuar →</button>':'<button class="btn alt" id="backReview">Volver a revisar</button>')+'</div>'; 
+if(current===1){$("kind").value=p.kind; $("platform").value=p.platform; $("featureChecks").innerHTML=features.map((s,i)=>'<label class="check"><input type="checkbox" data-feature="'+i+'" '+(p.features.includes(s)?"checked":"")+ '><span>'+s+'</span></label>').join("");}
+if(current===5)makeChecks("qualityChecks",quality,"q");
+if(current===6)makeChecks("releaseChecks",release,"r");
+if(current===7){$("summary").textContent=planText();$("downloadPlan").onclick=downloadPlan;$("downloadStarter").onclick=downloadStarter;}
+$("workspace").querySelectorAll("[data-field]").forEach(el=>el.addEventListener("input",()=>{p[el.dataset.field]=el.value;save();}));
+$("workspace").querySelectorAll("[data-check]").forEach(el=>el.onchange=()=>{p.checks[el.dataset.check]=el.checked;save();});
+$("workspace").querySelectorAll("[data-feature]").forEach(el=>el.onchange=()=>{const v=features[+el.dataset.feature];p.features=el.checked?[...new Set([...p.features,v])]:p.features.filter(x=>x!==v);save();});
+if($("prev"))$("prev").onclick=()=>{capture();current--;draw();};if($("next"))$("next").onclick=()=>{capture();current++;draw();};if($("backReview"))$("backReview").onclick=()=>{current=0;draw();};
+updateMeter();}
+function capture(){document.querySelectorAll("[data-field]").forEach(el=>p[el.dataset.field]=el.value);save();}
+function planText(){return "# "+p.name+"\n\n## Problema\n"+(p.problem||"Por definir")+"\n\n## Usuarios\n"+(p.users||"Por definir")+"\n\n## Criterio de éxito\n"+(p.goal||"Por definir")+"\n\n## Tipo y plataforma\n"+p.kind+" · "+p.platform+"\n\n## Funciones MVP\n"+p.features.map(x=>"- "+x).join("\n")+"\n\n## Pantallas\n"+(p.screens||"Por definir")+"\n\n## Modelo de datos\n"+(p.data||"Por definir")+"\n\n## Tecnologías\n"+p.stack+"\n\n## Reglas y algoritmos\n"+(p.rules||"Por definir")+"\n\n## Pruebas\n"+(p.tests||"Por definir")+"\n\n## Próximas versiones\n"+(p.notes||"Por definir")+"\n";}
+function download(name,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function downloadPlan(){capture();download("plano-"+(p.name||"proyecto").toLowerCase().replace(/[^a-z0-9]+/g,"-")+".md",planText(),"text/markdown;charset=utf-8");}
+function downloadStarter(){capture();const title=esc(p.name);const body=esc(p.problem||"Describe aquí el propósito de tu aplicación.");const feats=p.features.map(esc).map(x=>"<li>"+x+"</li>").join("");const starter='<!doctype html>\n<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>body{font:16px system-ui;margin:0;background:#f3f6fb;color:#172033}main{max-width:760px;margin:40px auto;padding:20px}section{background:white;padding:22px;border-radius:16px}button{padding:12px;border:0;border-radius:9px;background:#315ee8;color:white;font-weight:bold}</style></head><body><main><section><h1>'+title+'</h1><p>'+body+'</p><h2>Funciones iniciales</h2><ul>'+feats+'</ul><button id="demo">Probar interacción</button><p id="message" aria-live="polite"></p></section></main><script>document.getElementById("demo").addEventListener("click",()=>{document.getElementById("message").textContent="¡La interacción funciona! Ahora reemplaza este ejemplo por tu lógica."});<\/script></body></html>';download("prototipo-inicial.html",starter,"text/html;charset=utf-8");}
+draw();
+</script></body></html>
