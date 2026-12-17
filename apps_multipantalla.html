@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#172554"><title>Aplicaciones multipantalla | Programar</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5fb;color:#172033;font:15px system-ui,sans-serif}.wrap{max-width:1100px;margin:auto;padding:16px}header,.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}h1{font-size:clamp(23px,4vw,32px);margin:0}h2{font-size:18px;margin:0 0 12px}.muted,.hint{color:#647084;line-height:1.5}.hint{font-size:12px}.grid{display:grid;grid-template-columns:260px minmax(260px,1fr) 260px;gap:14px;margin-top:16px;align-items:start}.panel{background:white;border:1px solid #dce2ee;border-radius:16px;padding:14px;min-width:0}.field{display:block;margin:10px 0}.field span{display:block;font-size:13px;font-weight:650;margin-bottom:5px}.field input,.field textarea,.field select{width:100%;padding:10px;border:1px solid #dce2ee;border-radius:9px;font:inherit}.field textarea{min-height:75px}.btn,button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;background:#172554;color:white;padding:11px 14px;font-weight:700}.soft{border:1px solid #dce2ee;border-radius:10px;background:white;color:#172033;padding:10px}.full{width:100%;margin-top:8px}.screenlist{display:grid;gap:7px}.screenpick{text-align:left;padding:10px;border:1px solid #dce2ee;border-radius:10px;background:white}.screenpick.active{border:2px solid #315ee8;background:#eef3ff}.preview{max-width:410px;min-height:380px;margin:10px auto;background:#fff;border:1px solid #dce2ee;border-radius:20px;padding:20px;box-shadow:0 8px 24px #17203310}.preview h3{margin:0 0 10px;font-size:23px}.preview p{line-height:1.5}.preview button{display:block;width:100%;margin:9px 0;padding:12px;border:0;border-radius:10px;background:#315ee8;color:white;text-align:left}.preview input{width:100%;padding:11px;border:1px solid #ccd4e2;border-radius:9px}.nav{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.nav button{background:#eef2ff;color:#263e9b;border:0;border-radius:20px;padding:6px 10px}.status{min-height:22px;color:#13845b;font-weight:650}.tag{display:inline-block;background:#eef2ff;color:#263e9b;border-radius:20px;padding:4px 9px;font-size:12px}.actions{display:grid;gap:8px}.actionrow{border:1px solid #dce2ee;border-radius:10px;padding:10px}.tiny{font-size:12px;color:#647084}@media(max-width:850px){.grid{grid-template-columns:1fr 1fr}.previewpanel{grid-column:1/-1;grid-row:1}.left{grid-column:1}.right{grid-column:2}}@media(max-width:560px){.grid{grid-template-columns:1fr}.previewpanel,.left,.right{grid-column:auto;grid-row:auto}.preview{min-height:330px}.wrap{padding:12px}}
+</style></head><body><main class="wrap">
+<header><div><h1>🧭 Aplicaciones multipantalla</h1><p class="muted">Conecta pantallas, navega entre ellas y comparte datos dentro de tu prototipo.</p></div><a href="./index.html">← Inicio</a></header>
+<div class="grid">
+<section class="panel left"><h2>1. Pantallas</h2><div id="screens" class="screenlist"></div><button class="btn full" id="addScreen">＋ Nueva pantalla</button><button class="soft full" id="deleteScreen">Eliminar pantalla actual</button><hr style="border:0;border-top:1px solid #dce2ee;margin:15px 0"><h2>2. Datos compartidos</h2><p class="hint">Variables sencillas disponibles durante la navegación.</p><label class="field"><span>Nombre de variable</span><input id="varName" value="nombre" maxlength="24"></label><label class="field"><span>Valor inicial</span><input id="varValue" value=""></label><button class="soft full" id="addVar">＋ Crear / actualizar variable</button><div id="vars" class="hint"></div></section>
+<section class="panel previewpanel"><h2>3. Probar navegación</h2><div class="preview"><div class="nav" id="nav"></div><div id="view"></div><div id="runtimeStatus" class="status" aria-live="polite"></div></div><div class="row"><button class="soft" id="restart">↺ Reiniciar prueba</button><button class="btn" id="save">Guardar proyecto</button></div><p class="hint">Prueba el prototipo: los botones pueden abrir otra pantalla o guardar el texto de un campo en una variable compartida.</p></section>
+<section class="panel right"><h2>4. Editar pantalla</h2><div id="editor"></div><hr style="border:0;border-top:1px solid #dce2ee;margin:14px 0"><h2>5. Agregar acción</h2><div class="actions"><label class="field"><span>Texto del botón</span><input id="buttonLabel" value="Continuar"></label><label class="field"><span>Qué hará</span><select id="buttonAction"><option value="navigate">Ir a otra pantalla</option><option value="set">Guardar un campo en variable</option><option value="message">Mostrar un mensaje</option></select></label><label class="field" id="targetWrap"><span>Pantalla destino</span><select id="target"></select></label><label class="field" id="variableWrap" hidden><span>Variable a actualizar</span><select id="targetVar"></select></label><label class="field" id="messageWrap" hidden><span>Mensaje</span><input id="message" value="¡Muy bien!"></label><button class="btn full" id="addButton">＋ Agregar botón a esta pantalla</button></div><p class="hint">Cada acción representa un patrón real: evento → operación → cambio de estado o navegación.</p></section>
+</div>
+<section class="panel" style="margin-top:14px"><h2>📦 Exportar tu prototipo</h2><p class="muted">Descarga una página HTML autónoma con las pantallas y acciones que diseñaste.</p><button class="btn" id="export">⬇ Descargar aplicación HTML</button><p class="hint">El proyecto es local y educativo. No incluye servidor, cuentas, autenticación ni base de datos remota. No guardes información privada.</p></section>
+</main>
+<script>
+const KEY='programar_multipantalla_v1', $=s=>document.querySelector(s);
+const makeId=()=>Math.random().toString(36).slice(2,9);
+let project={screens:[{id:'inicio',title:'Bienvenido',text:'Esta es la pantalla principal. Pulsa el botón para continuar.',buttons:[]},{id:'acerca',title:'Segunda pantalla',text:'¡Llegaste a otra pantalla! Las variables pueden compartir datos.',buttons:[]}],vars:{nombre:''}};
+let current='inicio',runtime='inicio',runtimeVars={};
+const screen=()=>project.screens.find(s=>s.id===current);
+function safeText(el,value){el.textContent=value??'';}
+function escapeData(v){return JSON.stringify(v).replace(/</g,'\\u003c').replace(/&/g,'\\u0026');}
+function render(){
+ const s=screen();$('#screens').replaceChildren();
+ project.screens.forEach(x=>{const b=document.createElement('button');b.className='screenpick'+(x.id===current?' active':'');b.textContent=x.title;b.onclick=()=>{current=x.id;render();};$('#screens').append(b);});
+ $('#editor').replaceChildren();
+ const add=(label,value,change,multi=false)=>{const l=document.createElement('label');l.className='field';const sp=document.createElement('span');sp.textContent=label;l.append(sp);const el=document.createElement(multi?'textarea':'input');el.value=value||'';el.addEventListener('input',()=>{change(el.value);if(!multi)renderPreview();});l.append(el);$('#editor').append(l);};
+ add('Título',s.title,v=>{s.title=v;renderLists();});
+ add('Texto de la pantalla',s.text,v=>{s.text=v;renderPreview();},true);
+ $('#target').replaceChildren();project.screens.filter(x=>x.id!==s.id).forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.title;$('#target').append(o);});
+ $('#targetVar').replaceChildren();Object.keys(project.vars).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;$('#targetVar').append(o);});
+ $('#vars').replaceChildren();Object.entries(project.vars).forEach(([k,v])=>{const d=document.createElement('div');d.textContent=k+' = '+(v||'(vacío)');$('#vars').append(d);});
+ renderLists();renderPreview();renderRuntime();
+}
+function renderLists(){
+ $('#screens').replaceChildren();project.screens.forEach(x=>{const b=document.createElement('button');b.className='screenpick'+(x.id===current?' active':'');b.textContent=x.title||'Sin título';b.onclick=()=>{current=x.id;render();};$('#screens').append(b);});
+ $('#target').replaceChildren();project.screens.filter(x=>x.id!==current).forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.title||'Sin título';$('#target').append(o);});
+ $('#targetVar').replaceChildren();Object.keys(project.vars).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;$('#targetVar').append(o);});
+}
+function renderPreview(){
+ const s=screen(),v=$('#view');v.replaceChildren();const h=document.createElement('h3');h.textContent=s.title;v.append(h);
+ const p=document.createElement('p');p.textContent=s.text;v.append(p);
+ s.buttons.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x.label;b.onclick=()=>run(x);v.append(b);});
+}
+function renderRuntime(){
+ const s=project.screens.find(x=>x.id===runtime)||project.screens[0];if(!s)return;
+ $('#nav').replaceChildren();project.screens.forEach(x=>{const b=document.createElement('button');b.textContent=x.title||'Pantalla';b.onclick=()=>{runtime=x.id;renderRuntime();};$('#nav').append(b);});
+ const v=$('#view');v.replaceChildren();const h=document.createElement('h3');h.textContent=s.title;v.append(h);const p=document.createElement('p');p.textContent=s.text;v.append(p);
+ s.buttons.forEach(x=>{const wrap=document.createElement('div');const b=document.createElement('button');b.textContent=x.label;b.onclick=()=>run(x);wrap.append(b);v.append(wrap);});
+ Object.entries(runtimeVars).forEach(([k,val])=>{const small=document.createElement('p');small.className='tiny';small.textContent=k+': '+val;v.append(small);});
+}
+function run(x){
+ if(x.action==='navigate'){runtime=x.target;$('#runtimeStatus').textContent='Navegando a '+(project.screens.find(s=>s.id===runtime)?.title||'pantalla')+'.';}
+ if(x.action==='set'){const input=$('#view').querySelector('input');if(!input||!input.value.trim()){$('#runtimeStatus').textContent='Escribe un valor antes de guardarlo.';return;}runtimeVars[x.variable]=input.value.trim();$('#runtimeStatus').textContent='Variable '+x.variable+' actualizada.';}
+ if(x.action==='message')$('#runtimeStatus').textContent=x.message;
+ renderRuntime();
+}
+$('#buttonAction').onchange=()=>{const a=$('#buttonAction').value;$('#targetWrap').hidden=a!=='navigate';$('#variableWrap').hidden=a!=='set';$('#messageWrap').hidden=a!=='message';};
+$('#addButton').onclick=()=>{
+ const action=$('#buttonAction').value,s=screen();if(action==='navigate'&&!$('#target').value){$('#runtimeStatus').textContent='Crea otra pantalla para usar navegación.';return;}
+ if(action==='set'&&!$('#targetVar').value){$('#runtimeStatus').textContent='Primero crea una variable compartida.';return;}
+ s.buttons.push({id:makeId(),label:$('#buttonLabel').value.trim()||'Botón',action,target:$('#target').value,variable:$('#targetVar').value,message:$('#message').value});render();
+};
+$('#addScreen').onclick=()=>{const id='s'+makeId();project.screens.push({id,title:'Nueva pantalla',text:'Escribe aquí el contenido.',buttons:[]});current=id;render();};
+$('#deleteScreen').onclick=()=>{if(project.screens.length===1){$('#runtimeStatus').textContent='Debe quedar al menos una pantalla.';return;}if(!confirm('¿Eliminar esta pantalla?'))return;const gone=current;project.screens=project.screens.filter(s=>s.id!==gone);project.screens.forEach(s=>s.buttons=s.buttons.filter(b=>b.target!==gone));current=project.screens[0].id;runtime=current;render();};
+$('#addVar').onclick=()=>{const k=$('#varName').value.trim().replace(/[^a-zA-Z0-9_]/g,'');if(!k){$('#runtimeStatus').textContent='Escribe un nombre válido para la variable.';return;}project.vars[k]=$('#varValue').value;render();};
+$('#restart').onclick=()=>{runtime=project.screens[0].id;runtimeVars={...project.vars};$('#runtimeStatus').textContent='Prueba reiniciada con los valores iniciales.';renderRuntime();};
+$('#save').onclick=()=>{try{localStorage.setItem(KEY,JSON.stringify(project));$('#runtimeStatus').textContent='Proyecto guardado en este dispositivo.';}catch(e){$('#runtimeStatus').textContent='No se pudo guardar.';}};
+$('#export').onclick=()=>{const html=exportHTML();const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='mi-app-multipantalla.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+function exportHTML(){
+ const data=escapeData(project);
+ return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mi aplicación</title><style>body{font:16px system-ui;background:#f3f5fb;color:#172033;margin:0;padding:18px}.app{max-width:480px;margin:auto;background:white;padding:22px;border-radius:18px;min-height:70vh}button{display:block;width:100%;padding:12px;margin:9px 0;background:#315ee8;color:white;border:0;border-radius:9px;text-align:left}input{width:95%;padding:10px;border:1px solid #ccd3df;border-radius:8px}.nav button{width:auto;display:inline-block;background:#eef2ff;color:#263e9b}</style></head><body><main class="app"><div id="nav" class="nav"></div><section id="app"></section><p id="status" aria-live="polite"></p></main><script type="application/json" id="data">'+data+'<\\/script><script>const project=JSON.parse(document.getElementById("data").textContent);let page=project.screens[0].id,vars={...project.vars};const root=document.getElementById("app"),nav=document.getElementById("nav"),status=document.getElementById("status");function draw(){nav.replaceChildren();project.screens.forEach(s=>{let b=document.createElement("button");b.textContent=s.title;b.onclick=()=>{page=s.id;draw()};nav.append(b)});let s=project.screens.find(x=>x.id===page)||project.screens[0];root.replaceChildren();let h=document.createElement("h2");h.textContent=s.title;root.append(h);let p=document.createElement("p");p.textContent=s.text;root.append(p);s.buttons.forEach(x=>{let box=document.createElement("div");if(x.action==="set"){let input=document.createElement("input");input.placeholder="Escribe un valor";box.append(input);let b=document.createElement("button");b.textContent=x.label;b.onclick=()=>{if(!input.value.trim()){status.textContent="Escribe un valor primero.";return}vars[x.variable]=input.value.trim();status.textContent=x.variable+" actualizado.";draw()};box.append(b)}else{let b=document.createElement("button");b.textContent=x.label;b.onclick=()=>{if(x.action==="navigate"){page=x.target;status.textContent="";draw()}else{status.textContent=x.message}};box.append(b)}root.append(box)});Object.entries(vars).forEach(([k,v])=>{let p=document.createElement("p");p.textContent=k+": "+v;root.append(p)})}draw();<\\/script></body></html>';
+}
+try{const old=JSON.parse(localStorage.getItem(KEY));if(old&&Array.isArray(old.screens)&&old.screens.length)project=old;}catch(e){}
+runtimeVars={...project.vars};render();
+</script></body></html>
