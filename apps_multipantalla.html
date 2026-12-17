@@ -45,7 +45,7 @@ function renderRuntime(){
  const s=project.screens.find(x=>x.id===runtime)||project.screens[0];if(!s)return;
  $('#nav').replaceChildren();project.screens.forEach(x=>{const b=document.createElement('button');b.textContent=x.title||'Pantalla';b.onclick=()=>{runtime=x.id;renderRuntime();};$('#nav').append(b);});
  const v=$('#view');v.replaceChildren();const h=document.createElement('h3');h.textContent=s.title;v.append(h);const p=document.createElement('p');p.textContent=s.text;v.append(p);
- s.buttons.forEach(x=>{const wrap=document.createElement('div');const b=document.createElement('button');b.textContent=x.label;b.onclick=()=>run(x);wrap.append(b);v.append(wrap);});
+ s.buttons.forEach(x=>{const wrap=document.createElement('div');let input=null;if(x.action==='set'){input=document.createElement('input');input.placeholder='Escribe un valor';wrap.append(input);}const b=document.createElement('button');b.textContent=x.label;b.onclick=()=>{if(x.action==='set'){if(!input||!input.value.trim()){$('#runtimeStatus').textContent='Escribe un valor antes de guardarlo.';return;}runtimeVars[x.variable]=input.value.trim();$('#runtimeStatus').textContent='Variable '+x.variable+' actualizada.';renderRuntime();}else{run(x);}};wrap.append(b);v.append(wrap);});
  Object.entries(runtimeVars).forEach(([k,val])=>{const small=document.createElement('p');small.className='tiny';small.textContent=k+': '+val;v.append(small);});
 }
 function run(x){
