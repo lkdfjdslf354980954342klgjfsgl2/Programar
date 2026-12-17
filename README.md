@@ -75,3 +75,4 @@ Una futura versión puede incorporar cuentas y sincronización, pero eso requier
 - **Constructor multipantalla** (`apps_multipantalla.html`): diseña varias pantallas, configura navegación entre ellas, crea variables compartidas, prueba acciones y exporta un prototipo HTML autónomo.
 
 - **Estudio de proyectos** (`estudio_proyectos.html`): guía integradora para convertir una idea en una aplicación. Incluye definición del problema, alcance MVP, pantallas, datos, arquitectura, algoritmos, pruebas, publicación y exportación del plano y un prototipo HTML inicial.
+\n- **Datos, formularios y CRUD** (`datos_crud.html`): gestor local de tareas para practicar validación, identificadores, operaciones CRUD, búsqueda, filtros, ordenamiento, exportación JSON y una prueba de dominio. Explica cómo evolucionar de almacenamiento local a API y SQL.\n
