@@ -24,8 +24,8 @@ function render(){
  project.screens.forEach(x=>{const b=document.createElement('button');b.className='screenpick'+(x.id===current?' active':'');b.textContent=x.title;b.onclick=()=>{current=x.id;render();};$('#screens').append(b);});
  $('#editor').replaceChildren();
  const add=(label,value,change,multi=false)=>{const l=document.createElement('label');l.className='field';const sp=document.createElement('span');sp.textContent=label;l.append(sp);const el=document.createElement(multi?'textarea':'input');el.value=value||'';el.addEventListener('input',()=>{change(el.value);if(!multi)renderPreview();});l.append(el);$('#editor').append(l);};
- add('Título',s.title,v=>{s.title=v;renderLists();});
- add('Texto de la pantalla',s.text,v=>{s.text=v;renderPreview();},true);
+ add('Título',s.title,v=>{s.title=v;renderLists();renderRuntime();});
+ add('Texto de la pantalla',s.text,v=>{s.text=v;renderRuntime();},true);
  $('#target').replaceChildren();project.screens.filter(x=>x.id!==s.id).forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.title;$('#target').append(o);});
  $('#targetVar').replaceChildren();Object.keys(project.vars).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;$('#targetVar').append(o);});
  $('#vars').replaceChildren();Object.entries(project.vars).forEach(([k,v])=>{const d=document.createElement('div');d.textContent=k+' = '+(v||'(vacío)');$('#vars').append(d);});
