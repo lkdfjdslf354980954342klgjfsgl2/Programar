@@ -72,4 +72,6 @@ Una futura versión puede incorporar cuentas y sincronización, pero eso requier
 
 - **Constructor visual** (`constructor_visual.html`): permite añadir títulos, textos, botones, campos, tarjetas y listas; editar propiedades, conectar acciones seguras, previsualizar, guardar localmente y exportar un prototipo HTML.
 
+- **Constructor multipantalla** (`apps_multipantalla.html`): diseña varias pantallas, configura navegación entre ellas, crea variables compartidas, prueba acciones y exporta un prototipo HTML autónomo.
+
 - **Estudio de proyectos** (`estudio_proyectos.html`): guía integradora para convertir una idea en una aplicación. Incluye definición del problema, alcance MVP, pantallas, datos, arquitectura, algoritmos, pruebas, publicación y exportación del plano y un prototipo HTML inicial.
