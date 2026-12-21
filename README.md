@@ -78,3 +78,7 @@ Una futura versión puede incorporar cuentas y sincronización, pero eso requier
 - **Datos, formularios y CRUD** (`datos_crud.html`): gestor local de tareas para practicar validación, identificadores, operaciones CRUD, búsqueda, filtros, ordenamiento, exportación JSON y una prueba de dominio. Explica cómo evolucionar de almacenamiento local a API y SQL.
 
 - **API, servidor y bases de datos** (`api_servidor_sql.html`): simulador didáctico de solicitudes HTTP GET/POST/PUT/DELETE, respuestas JSON, códigos HTTP, validación, relaciones SQL y JOIN. Incluye pistas, depuración y prueba de dominio. No se conecta a un servidor real.
+
+
+- **Proyecto integrador full-stack** (`proyecto_integrador.html`): conecta interfaz, JavaScript, API, Python/Flask y SQLite. Incluye mapa de arquitectura, 8 etapas de progreso, retos con pistas y explicaciones, simulador del recorrido de una petición y plan de estudio de 30 minutos.
+- **Backend real de práctica** (`backend/`): API Flask con operaciones CRUD, SQLite, validación en el servidor, respuestas JSON y consultas parametrizadas. Se ejecuta localmente en una computadora; GitHub Pages no ejecuta Python ni aloja la base SQLite. Consulta `backend/README.md` para prepararlo.
