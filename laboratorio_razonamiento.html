@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>Laboratorio de razonamiento | Programar</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--ink:#edf3ff;--muted:#a9b8cf;--line:#2b3c57;--blue:#7db2ff;--green:#63d6a0;--orange:#ffc078}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#182b49,var(--bg) 55%);color:var(--ink);font:16px/1.5 system-ui,sans-serif}.wrap{max-width:900px;margin:auto;padding:18px}.top,.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;justify-content:space-between}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;min-width:0}.muted{color:var(--muted)}.eyebrow{color:var(--blue);font-weight:700;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}.back,button,select{font:inherit}.back,button{border:1px solid var(--line);background:#192840;color:var(--ink);border-radius:11px;padding:10px 14px;cursor:pointer}.primary{background:#2768c9;border:0;font-weight:700}.select{width:100%;padding:12px;background:#08111f;color:var(--ink);border:1px solid var(--line);border-radius:11px;margin:8px 0 14px}.code{white-space:pre-wrap;overflow:auto;background:#080e18;border:1px solid var(--line);padding:14px;border-radius:12px;font: .95rem/1.65 ui-monospace,monospace}.trace{width:100%;border-collapse:collapse;font-size:.95rem}.trace th,.trace td{padding:10px;text-align:left;border-bottom:1px solid var(--line)}.trace th{color:var(--muted)}.active{background:#203b61}.step{padding:12px;border-left:3px solid var(--blue);background:#0d192b;border-radius:8px;margin:10px 0}.good{color:var(--green)}.hidden{display:none!important}.toggle{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.toggle label{font-size:.9rem}.footer{font-size:.82rem;color:var(--muted)}button:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}@media(max-width:540px){.wrap{padding:12px}.panel{padding:14px}.trace th,.trace td{padding:8px 5px;font-size:.85rem}}
+</style></head><body><main class="wrap">
+<div class="top"><a class="back" href="./index.html">← Inicio de Programar</a><span class="muted">Laboratorio interactivo · sin ejecutar código externo</span></div>
+<header style="padding:20px 0 8px"><div class="eyebrow">Aprender a pensar</div><h1 style="margin:5px 0">Laboratorio de ejecución</h1><p class="muted">Avanza instrucción por instrucción. Predice qué cambia, observa el estado de las variables y explica por qué ocurre.</p></header>
+<section class="panel">
+<label for="scenario"><b>Selecciona una experiencia</b></label>
+<select id="scenario" class="select"><option value="sum">Acumulador y bucle</option><option value="condition">Condicionales y operadores lógicos</option><option value="nested">Bucles anidados</option><option value="array">Referencias y arrays</option></select>
+<div class="toggle"><button id="showCode">Ocultar código</button><button id="showTable">Ocultar variables</button><button id="reset">Reiniciar simulación</button></div>
+<pre class="code" id="code"></pre>
+</section>
+<section class="panel" id="statePanel"><div class="eyebrow">Memoria del programa</div><h2 style="margin:4px 0 12px">Variables en este instante</h2><div style="overflow-x:auto"><table class="trace"><thead><tr><th>Variable</th><th>Valor actual</th><th>Qué significa</th></tr></thead><tbody id="variables"></tbody></table></div></section>
+<section class="panel"><div class="eyebrow">Traza de ejecución</div><h2 style="margin:4px 0">¿Qué sucede ahora?</h2><p id="counter" class="muted"></p><div class="step" id="explanation" aria-live="polite"></div><div class="actions"><button id="prev">← Paso anterior</button><button class="primary" id="next">Siguiente paso →</button><button id="all">Ver resultado final</button></div></section>
+<section class="panel"><div class="eyebrow">Entrena tu predicción</div><h2 style="margin:4px 0">Antes de avanzar, piensa</h2><p id="question"></p><label for="prediction" class="muted">Tu predicción (opcional)</label><input id="prediction" class="select" placeholder="Escribe qué crees que ocurrirá"><button id="checkPrediction">Comparar con el resultado</button><div id="predictionFeedback" class="step hidden" aria-live="polite"></div></section>
+<section class="panel"><details><summary style="cursor:pointer;font-weight:700">Conceptos que estás entrenando</summary><ul class="muted"><li>Estado: los valores actuales de las variables.</li><li>Flujo de control: qué instrucción se ejecuta después.</li><li>Condición: una expresión que se evalúa como verdadera o falsa.</li><li>Iteración: repetición controlada de instrucciones.</li><li>Referencia: dos variables pueden apuntar al mismo objeto.</li></ul></details></section>
+<p class="footer">Este laboratorio reproduce trazas educativas predefinidas. No ejecuta JavaScript introducido por el usuario ni sustituye un depurador real.</p>
+</main><script>
+const cases={
+sum:{code:"let total = 0;\nfor (let n = 1; n <= 3; n++) {\n  total += n;\n}\nconsole.log(total);",question:"¿Qué valor tendrá total al terminar el bucle?",steps:[
+["Inicio","Se crea total y se inicializa en 0.",{total:["0","Acumulador"]}],
+["Primera vuelta","n vale 1. Se suma 1 a total.",{total:["1","0 + 1"],n:["1","Contador"]}],
+["Segunda vuelta","n vale 2. Se suma 2 al acumulador.",{total:["3","1 + 2"],n:["2","Contador"]}],
+["Tercera vuelta","n vale 3. Se suma 3 al acumulador.",{total:["6","3 + 3"],n:["3","Contador"]}],
+["Fin","La condición deja de cumplirse. El resultado final es 6.",{total:["6","Resultado final"],n:["4","La condición n <= 3 ya es falsa"]}]
+]},
+condition:{code:"let edad = 16;\nlet tienePermiso = true;\nlet entra = edad >= 18 || tienePermiso;\nconsole.log(entra);",question:"¿Entra será true o false? ¿Qué parte de la condición basta para que sea true?",steps:[
+["Datos iniciales","edad vale 16 y tienePermiso vale true.",{edad:["16","Número"],tienePermiso:["true","Booleano"]}],
+["Primera comparación","16 >= 18 es false.",{edad:["16","16 no alcanza 18"],comparacion:["false","edad >= 18"]}],
+["Operador OR","false || true produce true porque basta con que una parte sea verdadera.",{comparacion:["false || true","Operandos"],entra:["true","Resultado lógico"]}],
+["Fin","La variable entra recibe true.",{entra:["true","Valor final"]}]
+]},
+nested:{code:"let cuenta = 0;\nfor (let i = 1; i <= 2; i++) {\n  for (let j = 1; j <= 3; j++) {\n    cuenta++;\n  }\n}",question:"¿Cuántas veces se ejecuta cuenta++ en total?",steps:[
+["Inicio","cuenta empieza en 0. El bucle exterior hará dos vueltas.",{cuenta:["0","Acumulador"]}],
+["Vuelta 1 · interior","Con i = 1, j recorre 1, 2 y 3. cuenta aumenta tres veces.",{i:["1","Bucle exterior"],j:["1 → 2 → 3","Bucle interior"],cuenta:["3","Tres incrementos"]}],
+["Vuelta 2 · interior","Con i = 2, el bucle interior vuelve a recorrer tres valores.",{i:["2","Bucle exterior"],j:["1 → 2 → 3","Bucle interior"],cuenta:["6","Seis incrementos acumulados"]}],
+["Fin","Dos vueltas exteriores por tres interiores: seis ejecuciones.",{cuenta:["6","Resultado final"]}]
+]},
+array:{code:"let a = [2, 4];\nlet b = a;\nb.push(6);\nconsole.log(a);",question:"¿Qué elementos contiene a después de modificar b?",steps:[
+["Crear array","a apunta a un array con dos elementos.",{a:["[2, 4]","Referencia al array"]}],
+["Asignar referencia","b recibe la referencia al mismo array; no se crea otro.",{a:["[2, 4]","Mismo array"],b:["→ mismo array","Referencia compartida"]}],
+["Modificar","b.push(6) agrega 6 al objeto compartido.",{a:["[2, 4, 6]","Se observa el cambio"],b:["[2, 4, 6]","Mismo objeto"]}],
+["Fin","a y b observan el mismo array modificado.",{a:["[2, 4, 6]","Resultado"],b:["[2, 4, 6]","Resultado"]}]
+]}
+};
+let current="sum",index=0,codeVisible=true,tableVisible=true;
+const $=id=>document.getElementById(id);
+function render(){const c=cases[current];$("code").textContent=c.code;$("question").textContent=c.question;$("counter").textContent="Paso "+(index+1)+" de "+c.steps.length+" · "+c.steps[index][0];$("explanation").textContent=c.steps[index][1];const vars=c.steps[index][2];$("variables").innerHTML=Object.entries(vars).map(([k,v])=>"<tr><th>"+k+"</th><td>"+v[0]+"</td><td class='muted'>"+v[1]+"</td></tr>").join("");$("prev").disabled=index===0;$("next").disabled=index===c.steps.length-1;$("predictionFeedback").classList.add("hidden");}
+function reset(){index=0;$("prediction").value="";render()}
+$("scenario").addEventListener("change",e=>{current=e.target.value;reset()});
+$("next").onclick=()=>{if(index<cases[current].steps.length-1){index++;render()}};
+$("prev").onclick=()=>{if(index>0){index--;render()}};
+$("all").onclick=()=>{index=cases[current].steps.length-1;render()};
+$("reset").onclick=reset;
+$("showCode").onclick=()=>{codeVisible=!codeVisible;$("code").classList.toggle("hidden",!codeVisible);$("showCode").textContent=codeVisible?"Ocultar código":"Mostrar código"};
+$("showTable").onclick=()=>{tableVisible=!tableVisible;$("statePanel").classList.toggle("hidden",!tableVisible);$("showTable").textContent=tableVisible?"Ocultar variables":"Mostrar variables"};
+$("checkPrediction").onclick=()=>{const val=$("prediction").value.trim();const f=$("predictionFeedback");f.classList.remove("hidden");f.textContent=val?"Tu predicción quedó registrada en esta sesión. Avanza paso a paso y compárala con el estado final.":"Escribe primero una predicción. No necesitas acertar: lo importante es comparar tu razonamiento con la ejecución."};
+render();
+</script></body></html>
