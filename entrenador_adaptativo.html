@@ -31,6 +31,11 @@
 <input id="answer" class="answer" autocomplete="off" placeholder="Tu respuesta…">
 <div class="actions"><button class="primary" id="check">Comprobar respuesta</button><button class="secondary" id="hintBtn">Mostrar pista</button><button class="secondary" id="skip">Cambiar reto</button></div>
 <div id="hint" class="hint hidden"></div><div id="feedback" class="feedback hidden"></div>
+<section id="reflection" class="feedback hidden" style="margin-top:12px">
+<b>Comprueba tu comprensión</b><p class="muted">¿Puedes explicar con tus palabras por qué funciona? No hace falta escribir una respuesta perfecta.</p>
+<textarea id="reflectionText" class="answer" rows="3" placeholder="Explica tu razonamiento..."></textarea>
+<div class="actions"><button class="secondary" id="understood">Puedo explicarlo</button><button class="secondary" id="reviewAgain">Necesito repasarlo</button></div>
+<p class="muted" id="reflectionResult" aria-live="polite"></p></section>
 <div class="actions hidden" id="nextRow"><button class="primary" id="next">Siguiente reto</button></div>
 </section>
 <section class="panel" id="studyPanel"><details><summary style="cursor:pointer;font-weight:750;font-size:1.12rem">Cómo estudiar · abrir rutina de aprendizaje</summary><div class="eyebrow">Cómo estudiar</div><h2>La rutina que entrena el aprendizaje</h2><div class="grid"><div><b>1. Recupera</b><p class="muted">Intenta responder antes de consultar apuntes.</p></div><div><b>2. Pide una pista</b><p class="muted">Usa la ayuda para desbloquear el razonamiento, no para copiar.</p></div><div><b>3. Explícate</b><p class="muted">Después de acertar, explica por qué la respuesta funciona.</p></div><div><b>4. Vuelve más tarde</b><p class="muted">Los retos acertados reaparecen con intervalos crecientes.</p></div></div></details></section>
@@ -67,7 +72,7 @@ const tasks=[
 {area:"SQL",q:"¿Cuántas filas devuelve esta consulta si hay 2 alumnos con edad mayor que 18?",code:"SELECT COUNT(*)\nFROM alumnos\nWHERE edad > 18;",a:["2","dos"],hint:"COUNT(*) cuenta las filas que cumplen el filtro WHERE.",why:"La consulta cuenta únicamente las filas con edad mayor que 18; según el caso indicado, devuelve 2.",type:"text"},
 {area:"Web",q:"En el DOM, ¿cómo se llama la relación del elemento interno respecto del elemento que lo contiene?",a:["hijo","child"],hint:"Piensa en un árbol familiar: el elemento contenedor es el padre.",why:"En el árbol DOM, un nodo contenido directamente dentro de otro es su hijo (child).",type:"text"},
 {area:"Razonamiento",q:"¿Qué caso límite deberías comprobar antes de calcular el promedio de una lista?",a:["lista vacia","lista vacía","array vacio","array vacío","longitud cero"],hint:"Piensa qué ocurre si no hay ningún número para sumar ni dividir.",why:"Una lista vacía tiene longitud cero. Debes definir ese caso antes de dividir la suma por la cantidad de elementos.",type:"text"}];
-const key="programar_adaptativo_v1";let state=read();let area="Todas",current=null,answered=false;
+const key="programar_adaptativo_v1";let state=read();let area="Todas",current=null,answered=false,hintStep=0;
 function read(){try{return JSON.parse(localStorage.getItem(key))||{stats:{correct:0,streak:0},items:{}}}catch(e){return {stats:{correct:0,streak:0},items:{}}}}
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch(e){}}
 function norm(s){return (s||"").toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").replace(/[.;]/g,"")}
@@ -75,9 +80,36 @@ function dueCount(){const now=Date.now();return tasks.filter((t,i)=>state.items[
 function updateStats(){document.getElementById("correct").textContent=state.stats.correct;document.getElementById("streak").textContent=state.stats.streak;document.getElementById("due").textContent=dueCount()}
 function choose(){const now=Date.now();let candidates=tasks.map((t,i)=>({t,i})).filter(x=>(area==="Todas"||x.t.area===area));const due=candidates.filter(x=>state.items[x.i]?.due&&state.items[x.i].due<=now);const pool=due.length?due:candidates.filter(x=>!state.items[x.i]||!state.items[x.i].due);const list=pool.length?pool:candidates;return list[Math.floor(Math.random()*list.length)]}
 function renderFilters(){const names=["Todas",...new Set(tasks.map(t=>t.area))];document.getElementById("filters").innerHTML=names.map(n=>'<button class="'+(n===area?"active":"")+'" data-area="'+n+'">'+n+'</button>').join("");document.querySelectorAll("[data-area]").forEach(b=>b.onclick=()=>{area=b.dataset.area;renderFilters();loadTask()})}
-function loadTask(){current=choose();answered=false;const t=current.t;document.getElementById("topic").textContent=t.area.toUpperCase();document.getElementById("question").textContent=t.q;const code=document.getElementById("code");code.textContent=t.code||"";code.classList.toggle("hidden",!t.code);document.getElementById("answer").value="";document.getElementById("answer").disabled=false;document.getElementById("answerLabel").textContent="Escribe tu respuesta. Puedes usar mayúsculas o minúsculas.";document.getElementById("hint").classList.add("hidden");document.getElementById("feedback").classList.add("hidden");document.getElementById("nextRow").classList.add("hidden");document.getElementById("hintBtn").disabled=false;document.getElementById("check").disabled=false;document.getElementById("progressText").textContent="Reto "+(current.i+1)+" de "+tasks.length+" · "+t.area;const done=Object.keys(state.items).length;document.getElementById("bar").style.width=Math.min(100,done/tasks.length*100)+"%"}
-function check(){if(answered)return;const val=norm(document.getElementById("answer").value);if(!val){document.getElementById("feedback").textContent="Escribe una respuesta antes de comprobarla.";document.getElementById("feedback").classList.remove("hidden");return}const ok=current.t.a.some(x=>norm(x)===val);answered=true;const box=document.getElementById("feedback");box.classList.remove("hidden","good");if(ok){state.stats.correct++;state.stats.streak++;const old=state.items[current.i]?.level||0;const level=Math.min(old+1,4);const days=[1,3,7,14][level-1];state.items[current.i]={level,due:Date.now()+days*86400000,last:"ok"};box.classList.add("good");box.innerHTML="<b>¡Correcto!</b><p>"+current.t.why+"</p><p class='muted'>Vuelve a este reto dentro de "+days+" día(s).</p>"}else{state.stats.streak=0;state.items[current.i]={level:0,due:Date.now()+10*60000,last:"retry"};box.innerHTML="<b>Vas acercándote.</b><p>Compara tu respuesta con la pista y vuelve a intentarlo más tarde.</p><p>"+current.t.why+"</p>"}save();updateStats();document.getElementById("answer").disabled=true;document.getElementById("check").disabled=true;document.getElementById("hintBtn").disabled=true;document.getElementById("nextRow").classList.remove("hidden")}
-document.getElementById("check").onclick=check;document.getElementById("answer").addEventListener("keydown",e=>{if(e.key==="Enter")check()});document.getElementById("hintBtn").onclick=()=>{document.getElementById("hint").textContent=current.t.hint;document.getElementById("hint").classList.remove("hidden")};document.getElementById("skip").onclick=loadTask;document.getElementById("next").onclick=loadTask;renderFilters();document.getElementById("count").textContent=tasks.length+" retos";updateStats();loadTask();
+function loadTask(){current=choose();answered=false;hintStep=0;const t=current.t;document.getElementById("topic").textContent=t.area.toUpperCase();document.getElementById("question").textContent=t.q;const code=document.getElementById("code");code.textContent=t.code||"";code.classList.toggle("hidden",!t.code);document.getElementById("answer").value="";document.getElementById("answer").disabled=false;document.getElementById("answerLabel").textContent="Escribe tu respuesta. Puedes usar mayúsculas o minúsculas.";document.getElementById("hint").classList.add("hidden");document.getElementById("hint").textContent="";document.getElementById("hintBtn").textContent="Mostrar pista (1/3)";document.getElementById("reflection").classList.add("hidden");document.getElementById("reflectionText").value="";document.getElementById("reflectionResult").textContent="";document.getElementById("feedback").classList.add("hidden");document.getElementById("nextRow").classList.add("hidden");document.getElementById("hintBtn").disabled=false;document.getElementById("check").disabled=false;document.getElementById("progressText").textContent="Reto "+(current.i+1)+" de "+tasks.length+" · "+t.area;const done=Object.keys(state.items).length;document.getElementById("bar").style.width=Math.min(100,done/tasks.length*100)+"%"}
+function check(){if(answered)return;const val=norm(document.getElementById("answer").value);if(!val){document.getElementById("feedback").textContent="Escribe una respuesta antes de comprobarla.";document.getElementById("feedback").classList.remove("hidden");return}const ok=current.t.a.some(x=>norm(x)===val);answered=true;const box=document.getElementById("feedback");box.classList.remove("hidden","good");if(ok){state.stats.correct++;state.stats.streak++;const old=state.items[current.i]?.level||0;const level=Math.min(old+1,4);const days=[1,3,7,14][level-1];state.items[current.i]={level,due:Date.now()+days*86400000,last:"ok"};box.classList.add("good");box.innerHTML="<b>¡Correcto!</b><p>"+current.t.why+"</p><p class='muted'>Vuelve a este reto dentro de "+days+" día(s).</p>"}else{state.stats.streak=0;state.items[current.i]={level:0,due:Date.now()+10*60000,last:"retry"};box.innerHTML="<b>Vas acercándote.</b><p>Compara tu respuesta con la pista y vuelve a intentarlo más tarde.</p><p>"+current.t.why+"</p>"}save();updateStats();if(ok)document.getElementById("reflection").classList.remove("hidden");document.getElementById("answer").disabled=true;document.getElementById("check").disabled=true;document.getElementById("hintBtn").disabled=true;document.getElementById("nextRow").classList.remove("hidden")}
+document.getElementById("check").onclick=check;document.getElementById("answer").addEventListener("keydown",e=>{if(e.key==="Enter")check()});document.getElementById("hintBtn").onclick=()=>{
+ if(hintStep>=3)return;
+ hintStep++;
+ const messages=[
+ "Pista 1 · Orientación: "+current.t.hint,
+ "Pista 2 · Estrategia: separa el problema en pasos pequeños. Identifica los datos, sigue cada operación en orden y comprueba cómo cambia el resultado.",
+ "Pista 3 · Comprobación: "+current.t.why
+ ];
+ document.getElementById("hint").textContent=messages[hintStep-1];
+ document.getElementById("hint").classList.remove("hidden");
+ document.getElementById("hintBtn").textContent=hintStep<3?"Siguiente pista ("+(hintStep+1)+"/3)":"Pistas completadas";
+ if(hintStep===3)document.getElementById("hintBtn").disabled=true;
+};
+document.getElementById("understood").onclick=()=>{
+ if(!current)return;
+ const item=state.items[current.i]||{level:1,due:Date.now()+86400000};
+ item.understood=true;item.reflectionSaved=!!document.getElementById("reflectionText").value.trim();
+ state.items[current.i]=item;save();
+ document.getElementById("reflectionResult").textContent="Autoevaluación registrada: marcaste que puedes explicar el razonamiento.";
+ document.getElementById("understood").disabled=true;document.getElementById("reviewAgain").disabled=true;
+};
+document.getElementById("reviewAgain").onclick=()=>{
+ if(!current)return;
+ state.items[current.i]={level:0,due:Date.now()+10*60000,last:"needs-review",understood:false};
+ save();updateStats();
+ document.getElementById("reflectionResult").textContent="Este reto volverá a aparecer para practicarlo de nuevo.";
+ document.getElementById("understood").disabled=true;document.getElementById("reviewAgain").disabled=true;
+};document.getElementById("skip").onclick=loadTask;document.getElementById("next").onclick=loadTask;renderFilters();document.getElementById("count").textContent=tasks.length+" retos";updateStats();loadTask();
 const screenMode=document.getElementById("screenMode");
 function applyScreenMode(){
  const mode=screenMode.value;
