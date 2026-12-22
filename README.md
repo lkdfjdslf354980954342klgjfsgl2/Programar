@@ -11,6 +11,9 @@ Aplicación web educativa, ligera y adaptable a móviles para aprender lógica d
 - **Taller Godot + GDScript** (`godot.html`): variables, tipos, condicionales, operadores lógicos, bucles, funciones, nodos y señales. Incluye ejemplos y ejercicios interactivos; es un simulador didáctico y no reemplaza el motor Godot.
 - **Aplicación instalable (PWA)**: manifiesto, icono y caché offline mediante service worker.
 
+
+- **Entrenador adaptativo** (`entrenador_adaptativo.html`): 20 retos de respuesta escrita en lógica, algoritmos, SQL, redes, DOM y depuración; pistas bajo demanda, explicación después de responder, selección por área y repasos espaciados guardados localmente.
+
 ## Probar la aplicación
 
 La forma más sencilla es abrir el sitio publicado en GitHub Pages. También puedes descargar el código con **Code → Download ZIP**, descomprimirlo y abrir `index.html` en un navegador. Para instalarla como PWA y usar la caché offline, publícala mediante HTTPS; abrir archivos directamente con `file://` no activa el service worker.
