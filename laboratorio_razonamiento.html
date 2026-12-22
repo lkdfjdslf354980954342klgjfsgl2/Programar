@@ -19,26 +19,26 @@
 <p class="footer">Este laboratorio reproduce trazas educativas predefinidas. No ejecuta JavaScript introducido por el usuario ni sustituye un depurador real.</p>
 </main><script>
 const cases={
-sum:{code:"let total = 0;\nfor (let n = 1; n <= 3; n++) {\n  total += n;\n}\nconsole.log(total);",question:"¿Qué valor tendrá total al terminar el bucle?",steps:[
+sum:{expected:["6"],code:"let total = 0;\nfor (let n = 1; n <= 3; n++) {\n  total += n;\n}\nconsole.log(total);",question:"¿Qué valor tendrá total al terminar el bucle?",steps:[
 ["Inicio","Se crea total y se inicializa en 0.",{total:["0","Acumulador"]}],
 ["Primera vuelta","n vale 1. Se suma 1 a total.",{total:["1","0 + 1"],n:["1","Contador"]}],
 ["Segunda vuelta","n vale 2. Se suma 2 al acumulador.",{total:["3","1 + 2"],n:["2","Contador"]}],
 ["Tercera vuelta","n vale 3. Se suma 3 al acumulador.",{total:["6","3 + 3"],n:["3","Contador"]}],
 ["Fin","La condición deja de cumplirse. El resultado final es 6.",{total:["6","Resultado final"],n:["4","La condición n <= 3 ya es falsa"]}]
 ]},
-condition:{code:"let edad = 16;\nlet tienePermiso = true;\nlet entra = edad >= 18 || tienePermiso;\nconsole.log(entra);",question:"¿Entra será true o false? ¿Qué parte de la condición basta para que sea true?",steps:[
+condition:{expected:["true","verdadero"],code:"let edad = 16;\nlet tienePermiso = true;\nlet entra = edad >= 18 || tienePermiso;\nconsole.log(entra);",question:"¿Entra será true o false? ¿Qué parte de la condición basta para que sea true?",steps:[
 ["Datos iniciales","edad vale 16 y tienePermiso vale true.",{edad:["16","Número"],tienePermiso:["true","Booleano"]}],
 ["Primera comparación","16 >= 18 es false.",{edad:["16","16 no alcanza 18"],comparacion:["false","edad >= 18"]}],
 ["Operador OR","false || true produce true porque basta con que una parte sea verdadera.",{comparacion:["false || true","Operandos"],entra:["true","Resultado lógico"]}],
 ["Fin","La variable entra recibe true.",{entra:["true","Valor final"]}]
 ]},
-nested:{code:"let cuenta = 0;\nfor (let i = 1; i <= 2; i++) {\n  for (let j = 1; j <= 3; j++) {\n    cuenta++;\n  }\n}",question:"¿Cuántas veces se ejecuta cuenta++ en total?",steps:[
+nested:{expected:["6"],code:"let cuenta = 0;\nfor (let i = 1; i <= 2; i++) {\n  for (let j = 1; j <= 3; j++) {\n    cuenta++;\n  }\n}",question:"¿Cuántas veces se ejecuta cuenta++ en total?",steps:[
 ["Inicio","cuenta empieza en 0. El bucle exterior hará dos vueltas.",{cuenta:["0","Acumulador"]}],
 ["Vuelta 1 · interior","Con i = 1, j recorre 1, 2 y 3. cuenta aumenta tres veces.",{i:["1","Bucle exterior"],j:["1 → 2 → 3","Bucle interior"],cuenta:["3","Tres incrementos"]}],
 ["Vuelta 2 · interior","Con i = 2, el bucle interior vuelve a recorrer tres valores.",{i:["2","Bucle exterior"],j:["1 → 2 → 3","Bucle interior"],cuenta:["6","Seis incrementos acumulados"]}],
 ["Fin","Dos vueltas exteriores por tres interiores: seis ejecuciones.",{cuenta:["6","Resultado final"]}]
 ]},
-array:{code:"let a = [2, 4];\nlet b = a;\nb.push(6);\nconsole.log(a);",question:"¿Qué elementos contiene a después de modificar b?",steps:[
+array:{expected:["[2, 4, 6]","2,4,6"],code:"let a = [2, 4];\nlet b = a;\nb.push(6);\nconsole.log(a);",question:"¿Qué elementos contiene a después de modificar b?",steps:[
 ["Crear array","a apunta a un array con dos elementos.",{a:["[2, 4]","Referencia al array"]}],
 ["Asignar referencia","b recibe la referencia al mismo array; no se crea otro.",{a:["[2, 4]","Mismo array"],b:["→ mismo array","Referencia compartida"]}],
 ["Modificar","b.push(6) agrega 6 al objeto compartido.",{a:["[2, 4, 6]","Se observa el cambio"],b:["[2, 4, 6]","Mismo objeto"]}],
@@ -56,6 +56,6 @@ $("all").onclick=()=>{index=cases[current].steps.length-1;render()};
 $("reset").onclick=reset;
 $("showCode").onclick=()=>{codeVisible=!codeVisible;$("code").classList.toggle("hidden",!codeVisible);$("showCode").textContent=codeVisible?"Ocultar código":"Mostrar código"};
 $("showTable").onclick=()=>{tableVisible=!tableVisible;$("statePanel").classList.toggle("hidden",!tableVisible);$("showTable").textContent=tableVisible?"Ocultar variables":"Mostrar variables"};
-$("checkPrediction").onclick=()=>{const val=$("prediction").value.trim();const f=$("predictionFeedback");f.classList.remove("hidden");f.textContent=val?"Tu predicción quedó registrada en esta sesión. Avanza paso a paso y compárala con el estado final.":"Escribe primero una predicción. No necesitas acertar: lo importante es comparar tu razonamiento con la ejecución."};
+$("checkPrediction").onclick=()=>{const val=$("prediction").value.trim().toLowerCase().split(" ").join("");const f=$("predictionFeedback");f.classList.remove("hidden");if(!val){f.textContent="Escribe primero una predicción. No necesitas acertar: lo importante es comparar tu razonamiento con la ejecución.";return;}const final=cases[current].expected;const ok=final.some(x=>x.toLowerCase().split(" ").join("")===val);f.textContent=ok?"¡Coincide! Tu predicción coincide con el resultado esperado. Ahora explica por qué.":"Todavía no coincide. Avanza hasta el último paso, observa las variables y revisa qué parte de tu predicción cambiarías.";}
 render();
 </script></body></html>
