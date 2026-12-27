@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estudio de aplicaciones | Programar</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#172338;--panel2:#101a2b;--line:#30415b;--ink:#e8eef8;--muted:#a8b6ca;--gold:#fbbf24;--blue:#60a5fa;--green:#4ade80}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,Arial;line-height:1.5}.wrap{max-width:1100px;margin:auto;padding:18px}a{color:#93c5fd}.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.top a{padding:8px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none}.eyebrow{color:var(--gold);font-weight:800;letter-spacing:.08em;font-size:12px}h1{font-size:clamp(25px,5vw,38px);line-height:1.1;margin:8px 0}h2{font-size:20px;margin:0 0 8px}p{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tabs button,button,select{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);padding:10px 13px;background:#22334d;color:var(--ink)}.tabs button.active,.primary{background:var(--gold);color:#201700;border-color:var(--gold);font-weight:800}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.codecol{background:var(--panel2);padding:12px;border-radius:12px;min-width:0}.codecol h3{font-size:12px;color:var(--gold);text-transform:uppercase;letter-spacing:.08em}.line{display:block;width:100%;text-align:left;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0;padding:8px;background:#1d2a40;border:1px solid transparent}.line.active{background:#62480d;color:#fff;border-color:var(--gold)}.hint{font-size:13px}.editor{width:100%;min-height:170px;resize:vertical;background:#080e18;color:#d9f99d;border:1px solid var(--line);border-radius:10px;padding:12px;font:13px/1.5 ui-monospace,monospace}.preview{width:100%;height:300px;background:white;border:1px solid var(--line);border-radius:10px}.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}.output{background:#080e18;color:#a5f3fc;min-height:50px;padding:10px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}.choices{display:flex;flex-wrap:wrap;gap:8px}.choices button{flex:1;min-width:120px}.feedback{min-height:24px;color:var(--green);font-weight:700}.small{font-size:12px;color:var(--muted)}.hide{display:none!important}.progress{height:8px;background:#334155;border-radius:9px;overflow:hidden}.progress span{display:block;height:100%;background:var(--green);width:0}.tag{display:inline-block;padding:3px 9px;border-radius:99px;background:#35445d;color:#dbeafe;font-size:12px}@media(max-width:700px){.grid,.split{grid-template-columns:1fr}.pair{grid-template-columns:1fr}.wrap{padding:12px}}
+</style></head>
+<body><main class="wrap">
+<div class="top"><a href="./index.html">← Volver a Programar</a><span class="tag">Laboratorio nivel constructor</span></div>
+<div class="eyebrow">APRENDER CONSTRUYENDO</div><h1>🧪 Estudio de aplicaciones</h1>
+<p>Relaciona lógica y código, modifica una aplicación pequeña, ejecútala en una vista aislada y luego resuelve un reto que comprueba si entendiste cómo funciona.</p>
+<div class="panel"><b>Ruta de trabajo</b><p>1. Observa la lógica → 2. Vincula las líneas → 3. Ejecuta y modifica → 4. Responde sin mirar → 5. Repasa con memoria.</p><div class="progress"><span id="bar"></span></div><p class="small" id="progressText">0 de 4 etapas completadas en esta sesión</p></div>
+<div class="tabs"><button class="active" data-tab="map">1 · Lógica ↔ código</button><button data-tab="build">2 · Constructor ejecutable</button><button data-tab="challenge">3 · Reto conectado</button><button data-tab="memory">4 · Juego de memoria</button></div>
+<section id="map" class="panel"><span class="eyebrow">LECTURA COMPARADA</span><h2>Del problema al programa</h2><p>Selecciona cualquier paso de la lógica o del código: su pareja se iluminará. Es el principio central de tu ejemplo.</p><div id="pairs" class="pair"></div><p class="hint" id="pairExplain">Elige una línea para ver qué responsabilidad cumple.</p><button id="mapDone" class="primary">Ya entiendo esta relación</button></section>
+<section id="build" class="panel hide"><span class="eyebrow">MINI APLICACIÓN REAL</span><h2>Construye una lista de tareas</h2><p>Este editor ejecuta HTML, CSS y JavaScript dentro de un iframe aislado. No comparte las cookies ni el almacenamiento de la página principal.</p><div class="split"><div><label for="codeEditor">Código de la mini aplicación</label><textarea id="codeEditor" class="editor" spellcheck="false"></textarea><p><button class="primary" id="runApp">▶ Ejecutar aplicación</button> <button id="resetCode">Restaurar ejemplo</button></p><p class="small">Prueba cambiar el texto del título o el mensaje que aparece al agregar una tarea. No introduzcas contraseñas ni datos personales.</p></div><div><label>Vista previa aislada</label><iframe id="preview" class="preview" title="Vista previa de la aplicación" sandbox="allow-scripts"></iframe></div></div></section>
+<section id="challenge" class="panel hide"><span class="eyebrow">RECUPERACIÓN ACTIVA</span><h2>Reto: predice antes de ejecutar</h2><p>La lista empieza vacía. ¿Qué ocurre si se pulsa “Agregar” sin escribir una tarea?</p><div class="choices" id="answers"><button data-answer="a">A. Se agrega una fila vacía</button><button data-answer="b">B. No se agrega nada y aparece un aviso</button><button data-answer="c">C. Se borra la aplicación</button></div><p id="challengeFeedback" class="feedback" aria-live="polite"></p><button id="hintBtn">Mostrar pista</button><p id="hintText" class="hint hide">Busca una condición que comprueba si el texto está vacío antes de crear el elemento.</p><button id="challengeDone" class="primary hide">Marcar reto comprendido</button></section>
+<section id="memory" class="panel hide"><span class="eyebrow">MEMORIA + TRANSFERENCIA</span><h2>Empareja concepto y función</h2><p>Voltea dos tarjetas. Encuentra las parejas y explica en voz alta por qué se relacionan.</p><div id="memoryGrid" class="grid"></div><p id="memoryStatus" class="feedback">Parejas encontradas: 0/4</p><button id="memoryDone" class="primary">Completar repaso</button></section>
+<div class="panel"><h2>🔗 Conecta con otros módulos</h2><div class="choices"><a href="./laboratorio_codigo.html">Laboratorio de código</a><a href="./ejercicios_50.html">50 ejercicios</a><a href="./memoria.html">Técnicas de memoria</a><a href="./logica_sintaxis.html">Lógica de la sintaxis</a><a href="./proyecto_integrador.html">Proyecto integrador</a></div><p class="small">El estudio es una práctica guiada. El editor ejecuta el código que escribas en la vista previa aislada; no es un servidor ni una base de datos de producción.</p></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);let completed=new Set(),pairsFound=0,selected=[];
+const stages=['map','build','challenge','memory'];
+function mark(k){completed.add(k);$('#bar').style.width=(completed.size/4*100)+'%';$('#progressText').textContent=completed.size+' de 4 etapas completadas en esta sesión';}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));stages.forEach(s=>$('#'+s).classList.toggle('hide',s!==b.dataset.tab));}));
+const pairs=[
+['1. Preparar el espacio de tareas','const lista = document.querySelector("#lista");','Seleccionar un elemento del DOM para poder modificarlo.'],
+['2. Escuchar el botón','document.querySelector("#agregar").addEventListener("click", agregar);','Un evento conecta una acción del usuario con una función.'],
+['3. Leer y validar el texto','if (!texto) { alert("Escribe una tarea"); return; }','Una condición evita continuar cuando falta información.'],
+['4. Crear un elemento','const li = document.createElement("li");','Se crea un nodo nuevo en memoria.'],
+['5. Mostrarlo en pantalla','lista.appendChild(li);','El nodo se agrega como hijo de la lista del DOM.'],
+['6. Limpiar el campo','entrada.value = "";','Se prepara el formulario para la próxima tarea.']];
+pairs.forEach((p,i)=>{for(let side=0;side<2;side++){let b=document.createElement('button');b.className='line';b.textContent=p[side];b.addEventListener('click',()=>{document.querySelectorAll('.line').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.line')[i*2].classList.add('active');document.querySelectorAll('.line')[i*2+1].classList.add('active');$('#pairExplain').textContent=p[2];});$('#pairs').appendChild(b);}});
+$('#mapDone').onclick=()=>{mark('map');$('#mapDone').textContent='✓ Relación repasada';};
+const starter=`<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font:16px system-ui;padding:18px;color:#172033}h2{color:#315b9b}input,button{padding:10px;border-radius:8px;border:1px solid #9aa8ba}button{background:#315b9b;color:white}li{padding:7px}</style>
+<h2>Mi lista de tareas</h2>
+<p>Escribe una tarea y agrégala a la lista.</p>
+<input id="entrada" placeholder="Ej. estudiar bucles"><button id="agregar">Agregar</button>
+<ul id="lista"></ul><p id="estado" aria-live="polite"></p>
+<script>
+const entrada=document.querySelector("#entrada");
+const lista=document.querySelector("#lista");
+document.querySelector("#agregar").addEventListener("click",agregar);
+function agregar(){
+ const texto=entrada.value.trim();
+ if(!texto){document.querySelector("#estado").textContent="Escribe una tarea primero.";return;}
+ const li=document.createElement("li");
+ li.textContent=texto;
+ lista.appendChild(li);
+ entrada.value="";
+ document.querySelector("#estado").textContent="Tarea agregada.";
+}
+<\/script></html>`;
+$('#codeEditor').value=starter;
+function run(){const src=$('#codeEditor').value;$('#preview').srcdoc=src;}
+$('#runApp').onclick=()=>{run();mark('build');};$('#resetCode').onclick=()=>{$('#codeEditor').value=starter;run();};run();
+$('#answers').onclick=e=>{const b=e.target.closest('button[data-answer]');if(!b)return;const ok=b.dataset.answer==='b';$('#challengeFeedback').textContent=ok?'¡Correcto! La condición detiene la función antes de crear el elemento.':'Todavía no. Piensa qué hace return cuando el texto está vacío.';$('#challengeFeedback').style.color=ok?'#4ade80':'#fbbf24';$('#challengeDone').classList.toggle('hide',!ok);};
+$('#hintBtn').onclick=()=>$('#hintText').classList.toggle('hide');$('#challengeDone').onclick=()=>{mark('challenge');$('#challengeDone').textContent='✓ Reto comprendido';};
+const cards=[['🧭','Condición'],['🔀','Decidir'],['🖱️','Evento'],['Acción','Evento'],['🌳','DOM'],['Nodos','DOM'],['🧱','Elemento'],['Crear nodo','Elemento']];
+function shuffle(a){return a.sort(()=>Math.random()-.5)}let deck=shuffle(cards.map((c,i)=>({id:i,pair:Math.floor(i/2),label:c[0],sub:c[1]})));
+deck.forEach((c,i)=>{const b=document.createElement('button');b.className='memoryCard';b.style.cssText='min-height:92px;background:#22334d;font-size:17px';b.textContent='？';b.dataset.i=i;b.onclick=()=>flip(b,c);$('#memoryGrid').appendChild(b);});
+function flip(b,c){if(b.disabled||selected.some(x=>x.b===b)||selected.length===2)return;b.textContent=c.label+'\n'+c.sub;selected.push({b,c});if(selected.length===2){const [a,z]=selected;if(a.c.pair===z.c.pair){a.b.disabled=z.b.disabled=true;a.b.style.borderColor=z.b.style.borderColor='#4ade80';pairsFound++;$('#memoryStatus').textContent='Parejas encontradas: '+pairsFound+'/4';}else{setTimeout(()=>{a.b.textContent=z.b.textContent='？';selected=[];},850);return;}selected=[];}}
+$('#memoryDone').onclick=()=>{if(pairsFound===4){mark('memory');$('#memoryDone').textContent='✓ Repaso completado';}else $('#memoryStatus').textContent='Completa las 4 parejas antes de cerrar el repaso.';};
+</script></body></html>
