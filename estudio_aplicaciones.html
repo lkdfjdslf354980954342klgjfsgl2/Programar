@@ -19,6 +19,7 @@
 <section id="memory" class="panel hide"><span class="eyebrow">MEMORIA + TRANSFERENCIA</span><h2>Empareja concepto y función</h2><p>Voltea dos tarjetas. Encuentra las parejas y explica en voz alta por qué se relacionan.</p><div id="memoryGrid" class="grid"></div><p id="memoryStatus" class="feedback">Parejas encontradas: 0/4</p><button id="memoryDone" class="primary">Completar repaso</button></section>
 <div class="panel"><h2>🔗 Conecta con otros módulos</h2><div class="choices"><a href="./laboratorio_codigo.html">Laboratorio de código</a><a href="./ejercicios_50.html">50 ejercicios</a><a href="./memoria.html">Técnicas de memoria</a><a href="./logica_sintaxis.html">Lógica de la sintaxis</a><a href="./proyecto_integrador.html">Proyecto integrador</a></div><p class="small">El estudio es una práctica guiada. El editor ejecuta el código que escribas en la vista previa aislada; no es un servidor ni una base de datos de producción.</p></div>
 </main>
+<script src="./progreso_comun.js"></script>
 <script>
 const $=s=>document.querySelector(s);let completed=new Set(),pairsFound=0,selected=[];
 const stages=['map','build','challenge','memory'];
@@ -57,7 +58,7 @@ function agregar(){
 $('#codeEditor').value=starter;
 function run(){const src=$('#codeEditor').value;$('#preview').srcdoc=src;}
 $('#runApp').onclick=()=>{run();mark('build');};$('#resetCode').onclick=()=>{$('#codeEditor').value=starter;run();};run();
-$('#answers').onclick=e=>{const b=e.target.closest('button[data-answer]');if(!b)return;const ok=b.dataset.answer==='b';$('#challengeFeedback').textContent=ok?'¡Correcto! La condición detiene la función antes de crear el elemento.':'Todavía no. Piensa qué hace return cuando el texto está vacío.';$('#challengeFeedback').style.color=ok?'#4ade80':'#fbbf24';$('#challengeDone').classList.toggle('hide',!ok);};
+$('#answers').onclick=e=>{const b=e.target.closest('button[data-answer]');if(!b)return;const ok=b.dataset.answer==='b';if(window.ProgramarProgress)ProgramarProgress.record({source:'estudio_aplicaciones',topic:'DOM y lógica web',skill:'Reto de validación',correct:ok,difficulty:2});$('#challengeFeedback').textContent=ok?'¡Correcto! La condición detiene la función antes de crear el elemento.':'Todavía no. Piensa qué hace return cuando el texto está vacío.';$('#challengeFeedback').style.color=ok?'#4ade80':'#fbbf24';$('#challengeDone').classList.toggle('hide',!ok);};
 $('#hintBtn').onclick=()=>$('#hintText').classList.toggle('hide');$('#challengeDone').onclick=()=>{mark('challenge');$('#challengeDone').textContent='✓ Reto comprendido';};
 const cards=[['🧭','Condición'],['🔀','Decidir'],['🖱️','Evento'],['Acción','Evento'],['🌳','DOM'],['Nodos','DOM'],['🧱','Elemento'],['Crear nodo','Elemento']];
 function shuffle(a){return a.sort(()=>Math.random()-.5)}let deck=shuffle(cards.map((c,i)=>({id:i,pair:Math.floor(i/2),label:c[0],sub:c[1]})));
