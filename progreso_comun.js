@@ -7,7 +7,7 @@
  function record(input){
   if(!input||typeof input!=='object')return false;
   const event={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),at:new Date().toISOString(),source:String(input.source||'desconocido').slice(0,60),topic:String(input.topic||'general').slice(0,80),skill:String(input.skill||'razonamiento').slice(0,80),correct:!!input.correct,difficulty:Math.max(1,Math.min(5,Number(input.difficulty)||1)),note:String(input.note||'').slice(0,180)};
-  const events=read();events.push(event);return write(events);
+  const events=read();events.push(event);const ok=write(events);if(ok)global.dispatchEvent(new CustomEvent('programar:progress',{detail:event}));return ok;
  }
  function getSummary(){
   const events=read(),byTopic={};events.forEach(e=>{const k=e.topic;byTopic[k]||(byTopic[k]={attempts:0,correct:0,last:null,streak:0});const r=byTopic[k];r.attempts++;if(e.correct){r.correct++;r.streak++}else r.streak=0;r.last=e.at});
