@@ -1,0 +1,23 @@
+(function(global){
+ 'use strict';
+ const KEY='programar_progreso_comun_v1', intervals=[1,3,7,14,30];
+ function read(){try{const x=JSON.parse(localStorage.getItem(KEY));return x&&x.version===1&&Array.isArray(x.events)?x.events:[]}catch{return []}}
+ function write(events){try{localStorage.setItem(KEY,JSON.stringify({version:1,events:events.slice(-500)}));return true}catch{return false}}
+ function dayOffset(days){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+days);return d.toISOString().slice(0,10)}
+ function record(input){
+  if(!input||typeof input!=='object')return false;
+  const event={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),at:new Date().toISOString(),source:String(input.source||'desconocido').slice(0,60),topic:String(input.topic||'general').slice(0,80),skill:String(input.skill||'razonamiento').slice(0,80),correct:!!input.correct,difficulty:Math.max(1,Math.min(5,Number(input.difficulty)||1)),note:String(input.note||'').slice(0,180)};
+  const events=read();events.push(event);return write(events);
+ }
+ function getSummary(){
+  const events=read(),byTopic={};events.forEach(e=>{const k=e.topic;byTopic[k]||(byTopic[k]={attempts:0,correct:0,last:null,streak:0});const r=byTopic[k];r.attempts++;if(e.correct){r.correct++;r.streak++}else r.streak=0;r.last=e.at});
+  const total=events.length,correct=events.filter(e=>e.correct).length;
+  const weak=Object.keys(byTopic).map(topic=>({topic,...byTopic[topic],accuracy:byTopic[topic].correct/byTopic[topic].attempts})).sort((a,b)=>a.accuracy-b.accuracy);
+  return {total,correct,accuracy:total?Math.round(correct/total*100):0,topics:Object.keys(byTopic).length,weak,recent:events.slice(-8).reverse()};
+ }
+ function getDue(){
+  const events=read(),latest={};events.forEach(e=>{const prev=latest[e.topic];if(!prev||e.at>prev.at)latest[e.topic]=e});
+  return Object.keys(latest).map(topic=>{const e=latest[topic],days=e.correct?intervals[Math.min(4,Math.max(0,Math.floor((events.filter(x=>x.topic===topic&&x.correct).length-1)/2)))]:1;return {topic,due:dayOffset(days),correct:e.correct,source:e.source}}).filter(x=>x.due<=new Date().toISOString().slice(0,10));
+ }
+ global.ProgramarProgress={record,getSummary,getDue,exportData:()=>({version:1,events:read()})};
+})(window);
