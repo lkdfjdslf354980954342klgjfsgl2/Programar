@@ -16,8 +16,10 @@
   return {total,correct,accuracy:total?Math.round(correct/total*100):0,topics:Object.keys(byTopic).length,weak,recent:events.slice(-8).reverse()};
  }
  function getDue(){
-  const events=read(),latest={};events.forEach(e=>{const prev=latest[e.topic];if(!prev||e.at>prev.at)latest[e.topic]=e});
-  return Object.keys(latest).map(topic=>{const e=latest[topic],days=e.correct?intervals[Math.min(4,Math.max(0,Math.floor((events.filter(x=>x.topic===topic&&x.correct).length-1)/2)))]:1;return {topic,due:dayOffset(days),correct:e.correct,source:e.source}}).filter(x=>x.due<=new Date().toISOString().slice(0,10));
+  const events=read(),groups={};events.forEach(e=>(groups[e.topic]||(groups[e.topic]=[])).push(e));
+  const today=new Date().toISOString().slice(0,10),due=[];
+  Object.keys(groups).forEach(topic=>{const list=groups[topic].sort((a,b)=>a.at.localeCompare(b.at)),last=list[list.length-1];let streak=0;for(let i=list.length-1;i>=0&&list[i].correct;i--)streak++;const days=last.correct?intervals[Math.min(4,Math.max(0,streak-1))]:1;const d=new Date(last.at);d.setDate(d.getDate()+days);const dueDate=d.toISOString().slice(0,10);if(dueDate<=today)due.push({topic,due:dueDate,correct:last.correct,source:last.source});});
+  return due.sort((a,b)=>a.due.localeCompare(b.due));
  }
  global.ProgramarProgress={record,getSummary,getDue,exportData:()=>({version:1,events:read()})};
 })(window);
