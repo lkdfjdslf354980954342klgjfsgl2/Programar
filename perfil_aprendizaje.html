@@ -26,6 +26,7 @@
 </div>
 <p class="muted" style="font-size:13px;margin:16px 2px">Privacidad y límites: los datos quedan en el almacenamiento local de este navegador. No hay cuenta, servidor ni sincronización entre dispositivos todavía. Exporta una copia si quieres conservar el progreso.</p>
 <section class="card" id="sharedProgress" style="margin-top:13px"><h2>🌐 Progreso compartido entre módulos</h2><p class="muted">Aquí se reúnen tus prácticas de los distintos laboratorios de Programar en este navegador.</p><div class="stats"><div class="stat"><b id="sharedTotal">0</b><small>Intentos</small></div><div class="stat"><b id="sharedAccuracy">—</b><small>Precisión</small></div><div class="stat"><b id="sharedTopics">0</b><small>Temas practicados</small></div><div class="stat"><b id="sharedDue">0</b><small>Repasos sugeridos hoy</small></div></div><p id="sharedAdvice" class="muted">Completa actividades en los módulos para construir tu mapa de progreso conjunto.</p><div id="sharedWeak" class="history"></div></section>
+<section class="card" id="reasoningDiagnosis" style="margin-top:13px"><h2>🔎 Detector de patrones de razonamiento</h2><p class="muted">El sistema busca señales en tus respuestas registradas. No diagnostica capacidades: propone qué practicar a partir de los intentos disponibles.</p><div id="diagnosisList" class="history"><p class="empty">Todavía no hay suficientes datos.</p></div><p class="muted" style="font-size:13px">Una respuesta incorrecta aislada no demuestra una dificultad. Las recomendaciones se vuelven más útiles cuando hay varios intentos sobre la misma habilidad.</p></section>
 </main>
 <script src="./progreso_comun.js"></script>
 <script>
@@ -90,6 +91,8 @@ render();setupQuestion(chooseRecommended());
   document.getElementById('sharedAdvice').textContent=s.total?'Tu práctica más reciente se ha incorporado al registro común. '+(s.weak[0]?'Conviene reforzar: '+s.weak[0].topic+'.':''):'El registro común empezará a llenarse cuando resuelvas retos en los módulos.';
   const box=document.getElementById('sharedWeak');box.replaceChildren();
   s.weak.slice(0,4).forEach(x=>{const el=document.createElement('div');el.className='event';el.textContent=x.topic+' · '+x.correct+'/'+x.attempts+' aciertos ('+Math.round(x.accuracy*100)+'%)';box.append(el)});
+  const diagnosis=ProgramarProgress.getInsights(),target=document.getElementById('diagnosisList');target.replaceChildren();
+  diagnosis.suggestions.forEach(item=>{const el=document.createElement('div');el.className='event';const title=document.createElement('b');title.textContent=item.topic+' · '+item.skill;const detail=document.createElement('small');detail.textContent=item.message;el.append(title,detail);target.append(el)});
  }
  updateShared();window.addEventListener('programar:progress',updateShared);
 })();
