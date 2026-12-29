@@ -22,5 +22,17 @@
   Object.keys(groups).forEach(topic=>{const list=groups[topic].sort((a,b)=>a.at.localeCompare(b.at)),last=list[list.length-1];let streak=0;for(let i=list.length-1;i>=0&&list[i].correct;i--)streak++;const days=last.correct?intervals[Math.min(4,Math.max(0,streak-1))]:1;const d=new Date(last.at);d.setDate(d.getDate()+days);const dueDate=localKey(d);if(dueDate<=today)due.push({topic,due:dueDate,correct:last.correct,source:last.source});});
   return due.sort((a,b)=>a.due.localeCompare(b.due));
  }
- global.ProgramarProgress={record,getSummary,getDue,exportData:()=>({version:1,events:read()})};
+ function getInsights(){
+  const events=read(),groups={};
+  events.forEach(e=>{const k=e.topic+'||'+e.skill;(groups[k]||(groups[k]={topic:e.topic,skill:e.skill,attempts:0,correct:0,errors:0,last:null,tail:[]}));const g=groups[k];g.attempts++;if(e.correct)g.correct++;else g.errors++;g.last=e.at;g.tail.push(e.correct);if(g.tail.length>5)g.tail.shift()});
+  const patterns=Object.values(groups).map(g=>({...g,accuracy:g.correct/g.attempts,repeatErrors:g.tail.length>=3&&g.tail.slice(-3).every(v=>!v)})).filter(g=>g.attempts>=2||g.errors>0).sort((a,b)=>(a.accuracy-b.accuracy)||(b.errors-a.errors));
+  const recent=events.slice(-6),recentErrors=recent.filter(e=>!e.correct);
+  const suggestions=[];
+  patterns.filter(g=>g.repeatErrors).slice(0,3).forEach(g=>suggestions.push({kind:'repeated',topic:g.topic,skill:g.skill,message:'Hay tres errores recientes seguidos en esta habilidad. Vuelve a un ejemplo sencillo y explica cada paso antes de intentarlo otra vez.'}));
+  patterns.filter(g=>g.attempts>=3&&g.accuracy<0.6&&!g.repeatErrors).slice(0,3).forEach(g=>suggestions.push({kind:'reinforce',topic:g.topic,skill:g.skill,message:'La precisión todavía es baja tras varios intentos. Repasa el concepto y practica un problema equivalente con datos distintos.'}));
+  if(!suggestions.length&&recent.length>=4&&recentErrors.length===0)suggestions.push({kind:'transfer',topic:'Transferencia',skill:'Aplicación',message:'Tus últimos intentos registrados fueron correctos. Prueba un reto nuevo que combine dos conceptos y explica por qué funciona.'});
+  if(!suggestions.length)suggestions.push({kind:'collect',topic:'Más evidencia',skill:'Diagnóstico',message:'Completa más retos variados. Se necesitan varios intentos por habilidad para distinguir un error puntual de una dificultad recurrente.'});
+  return {patterns,suggestions:suggestions.slice(0,5),recentErrors:recentErrors.length};
+ }
+ global.ProgramarProgress={record,getSummary,getDue,getInsights,exportData:()=>({version:1,events:read()})};
 })(window);
